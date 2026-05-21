@@ -18,7 +18,9 @@ interface SettingsContext {
     fetchConfig: () => Promise<void>;
 }
 
-export default function OrganizationSettings({ tab }: { tab: "identity" | "branding" }) {
+type OrganizationTab = "identity" | "branding" | "organization";
+
+export default function OrganizationSettings({ tab }: { tab: OrganizationTab }) {
     const { t } = useTranslation();
     const { token } = useAuth();
     const { refreshBranding, applyBranding } = useBrandingContext();
@@ -26,6 +28,7 @@ export default function OrganizationSettings({ tab }: { tab: "identity" | "brand
     
     const [isSaving, setIsSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
+    const [activeTab, setActiveTab] = useState<"identity" | "branding">(tab === "branding" ? "branding" : "identity");
 
     // Live preview theme adjustments as sliders and presets are selected
     useEffect(() => {
@@ -83,6 +86,9 @@ export default function OrganizationSettings({ tab }: { tab: "identity" | "brand
         setIsDirty(true);
     };
 
+    const isComposite = tab === "organization";
+    const resolvedTab = isComposite ? activeTab : tab;
+
     return (
         <div className="space-y-8 pb-12 w-full relative">
             {/* ── Header ── */}
@@ -96,14 +102,42 @@ export default function OrganizationSettings({ tab }: { tab: "identity" | "brand
             >
                 <div className="space-y-1">
                     <h2 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
-                        {tab === "identity" ? t('admin.tabs.context', 'Business Identity') : t('admin.tabs.branding', 'Visual Branding')}
+                        {isComposite ? t('admin.organization.title', 'Organization Settings') : tab === "identity" ? t('admin.tabs.context', 'Business Identity') : t('admin.tabs.branding', 'Visual Branding')}
                     </h2>
                     <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>
-                        {tab === "identity" 
+                        {isComposite
+                            ? t('admin.organization.desc', 'Manage your business identity and visual branding.')
+                            : tab === "identity" 
                             ? t('admin.organization.desc', 'Manage your business identity and context.') 
                             : t('admin.branding.desc', 'Customize the look and feel of your AI assistant.')}
                     </p>
                 </div>
+                {isComposite && (
+                    <div className="hidden sm:flex items-center gap-2 rounded-full border px-1 py-1" style={{ borderColor: 'var(--border)' }}>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab("identity")}
+                            className="px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors"
+                            style={{
+                                backgroundColor: activeTab === "identity" ? 'var(--accent)' : 'transparent',
+                                color: activeTab === "identity" ? 'var(--bg-base)' : 'var(--fg-muted)'
+                            }}
+                        >
+                            Identity
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab("branding")}
+                            className="px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors"
+                            style={{
+                                backgroundColor: activeTab === "branding" ? 'var(--accent)' : 'transparent',
+                                color: activeTab === "branding" ? 'var(--bg-base)' : 'var(--fg-muted)'
+                            }}
+                        >
+                            Visual Branding
+                        </button>
+                    </div>
+                )}
                 <button
                     onClick={handleSave}
                     disabled={isSaving}
@@ -128,8 +162,8 @@ export default function OrganizationSettings({ tab }: { tab: "identity" | "brand
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="w-full"
             >
-                {tab === "identity" && <IdentityTab config={config} setConfig={updateConfig} />}
-                {tab === "branding" && <BrandingTab config={config} setConfig={updateConfig} />}
+                {resolvedTab === "identity" && <IdentityTab config={config} setConfig={updateConfig} />}
+                {resolvedTab === "branding" && <BrandingTab config={config} setConfig={updateConfig} />}
             </motion.div>
         </div>
     );

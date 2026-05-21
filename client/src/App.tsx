@@ -11,6 +11,8 @@ import OrganizationSettings from "./pages/settings/OrganizationSettings";
 import IntelligenceSettings from "./pages/settings/IntelligenceSettings";
 import ChannelsSettings from "./pages/settings/ChannelsSettings";
 import SystemSettings from "./pages/settings/SystemSettings";
+import ProductsPage from "./pages/ProductsPage";
+import DevelopersSettingsPage from "./pages/settings/DevelopersSettingsPage";
 import ClientsPage from "./pages/ClientsPage";
 
 const ChatDashboardWrapper = () => {
@@ -37,11 +39,14 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <DashboardHome /> },
           { path: "chat", element: <ChatDashboardWrapper /> },
+          { path: "products", element: <ProductsPage /> },
           {
             path: "settings",
             element: <SettingsDataLayout />,
             children: [
               { index: true, element: <Navigate to="identity" replace /> },
+              { path: "organization", element: <OrganizationSettings tab="organization" /> },
+              { path: "intelligence", element: <IntelligenceSettings tab="intelligence" /> },
               { path: "identity", element: <OrganizationSettings tab="identity" /> },
               { path: "branding", element: <OrganizationSettings tab="branding" /> },
               { path: "behavior", element: <IntelligenceSettings tab="behavior" /> },
@@ -50,6 +55,7 @@ const router = createBrowserRouter([
               { path: "sandbox", element: <IntelligenceSettings tab="sandbox" /> },
               { path: "channels", element: <ChannelsSettings /> },
               { path: "audit", element: <SystemSettings tab="audit" /> },
+              { path: "developers", element: <DevelopersSettingsPage /> },
               { path: "secrets", element: <SystemSettings tab="secrets" /> },
               { path: "license", element: <SystemSettings tab="license" /> },
               { path: "snapshots", element: <SystemSettings tab="snapshots" /> },

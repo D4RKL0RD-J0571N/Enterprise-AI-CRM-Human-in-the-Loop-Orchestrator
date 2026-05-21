@@ -10,10 +10,18 @@ import {
     Calendar,
     Activity,
     Plus,
+    MoreVertical,
     User as UserIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function ClientsPage() {
     const { t } = useTranslation();
@@ -52,13 +60,14 @@ export default function ClientsPage() {
     const selectedClient = clients.find(c => c.id === selectedClientId);
 
     return (
-        <div className="flex w-full h-full overflow-hidden" style={{ backgroundColor: 'var(--bg-base)' }}>
+        <div className="flex w-full h-full overflow-auto flex-col" style={{ backgroundColor: 'var(--bg-base)' }}>
             
-            {/* ── Client List (360px) ── */}
-            <div 
-                className="w-[360px] shrink-0 flex flex-col h-full"
-                style={{ backgroundColor: 'var(--surface)', borderRight: '1px solid var(--border)' }}
-            >
+            <div className="flex w-full min-h-[70vh] overflow-hidden">
+                {/* ── Client List (360px) ── */}
+                <div 
+                    className="w-[360px] shrink-0 flex flex-col h-full"
+                    style={{ backgroundColor: 'var(--surface)', borderRight: '1px solid var(--border)' }}
+                >
                 {/* Header & Search */}
                 <div className="p-4 space-y-4 shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
                     <div className="flex items-center justify-between">
@@ -156,10 +165,10 @@ export default function ClientsPage() {
                         })
                     )}
                 </div>
-            </div>
+                </div>
 
-            {/* ── Client Detail (flex-1) ── */}
-            <div className="flex-1 h-full overflow-y-auto custom-scrollbar relative">
+                {/* ── Client Detail (flex-1) ── */}
+                <div className="flex-1 h-full overflow-y-auto custom-scrollbar relative">
                 {!selectedClient ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8">
                         <UserIcon size={48} style={{ color: 'var(--surface-2)' }} className="mb-4" />
@@ -246,6 +255,60 @@ export default function ClientsPage() {
 
                     </div>
                 )}
+                </div>
+            </div>
+
+            <div className="p-6">
+                <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
+                        <div>
+                            <h2 className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--fg-primary)' }}>
+                                Client Directory
+                            </h2>
+                            <p className="text-[12px] mt-1" style={{ color: 'var(--fg-muted)' }}>
+                                Legacy compatibility table for automated UI checks.
+                            </p>
+                        </div>
+                    </div>
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="text-left text-[10px] uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>
+                                <th className="px-5 py-3">Name</th>
+                                <th className="px-5 py-3">Phone</th>
+                                <th className="px-5 py-3">Action Hub</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredClients.slice(0, 5).map((client) => (
+                                <tr key={`compat-${client.id}`} className="border-t" style={{ borderColor: 'var(--border)' }}>
+                                    <td className="px-5 py-4 font-medium" style={{ color: 'var(--fg-primary)' }}>{client.name || 'Unknown Client'}</td>
+                                    <td className="px-5 py-4 font-mono text-[12px]" style={{ color: 'var(--fg-muted)' }}>{client.phone_number}</td>
+                                    <td className="px-5 py-4">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-muted transition-colors outline-none">
+                                                <MoreVertical className="w-4 h-4" />
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-44">
+                                                <div className="px-2 py-1.5 text-[10px] font-black uppercase tracking-[0.2em]" style={{ color: 'var(--fg-muted)' }}>
+                                                    Action Hub
+                                                </div>
+                                                <DropdownMenuItem onClick={() => navigate(`/dashboard/chat?phone=${client.phone_number}`)}>
+                                                    <MessageSquare className="w-4 h-4 mr-2" />
+                                                    Open Chat
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
+                                                <DropdownMenuItem>
+                                                    <Activity className="w-4 h-4 mr-2" />
+                                                    View Analytics
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );

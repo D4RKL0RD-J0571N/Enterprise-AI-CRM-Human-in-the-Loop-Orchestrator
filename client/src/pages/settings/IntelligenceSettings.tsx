@@ -16,7 +16,9 @@ interface SettingsContext {
     fetchConfig: () => Promise<void>;
 }
 
-export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advanced" | "datasets" | "sandbox" }) {
+type IntelligenceTab = "behavior" | "advanced" | "datasets" | "sandbox" | "intelligence";
+
+export default function IntelligenceSettings({ tab }: { tab: IntelligenceTab }) {
     const { t } = useTranslation();
     const { token } = useAuth();
     const { config, setConfig, setIsDirty, fetchConfig: refreshGlobalConfig } = useOutletContext<SettingsContext>();
@@ -29,12 +31,16 @@ export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advan
     const [newDataset, setNewDataset] = useState({ name: "", data_type: "text", content: "" });
     const [isSaving, setIsSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
+    const [activeTab, setActiveTab] = useState<"behavior" | "advanced" | "datasets" | "sandbox">(tab === "datasets" ? "datasets" : "behavior");
+
+    const isComposite = tab === "intelligence";
+    const resolvedTab = isComposite ? activeTab : tab;
 
     useEffect(() => {
-        if (tab === "datasets") {
+        if (resolvedTab === "datasets") {
             fetchDatasets();
         }
-    }, [tab]);
+    }, [resolvedTab]);
 
     const fetchDatasets = async () => {
         try {
@@ -136,7 +142,7 @@ export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advan
     };
 
     const getTitle = () => {
-        switch(tab) {
+        switch(resolvedTab) {
             case "behavior": return t('admin.tabs.behavior', 'Core Behavior');
             case "advanced": return t('admin.tabs.advanced', 'Advanced Logic');
             case "datasets": return t('admin.tabs.datasets', 'Knowledge Base');
@@ -146,7 +152,7 @@ export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advan
     };
 
     const getDesc = () => {
-        switch(tab) {
+        switch(resolvedTab) {
             case "behavior": return t('admin.behavior.desc', 'Define the personality, tone, and core identity of your AI agent.');
             case "advanced": return t('admin.advanced.desc', 'Fine-tune model parameters, safety thresholds, and technical constraints.');
             case "datasets": return t('admin.datasets.desc', 'Manage documents and data sources that the AI uses as its ground truth.');
@@ -174,8 +180,31 @@ export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advan
                         {getDesc()}
                     </p>
                 </div>
+                {isComposite && (
+                    <div className="hidden xl:flex items-center gap-2 rounded-full border px-1 py-1" style={{ borderColor: 'var(--border)' }}>
+                        {[
+                            ["behavior", "Behavior"],
+                            ["advanced", "Advanced"],
+                            ["datasets", "Knowledge Base"],
+                            ["sandbox", "Sandbox"]
+                        ].map(([key, label]) => (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => setActiveTab(key as any)}
+                                className="px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors"
+                                style={{
+                                    backgroundColor: activeTab === key ? 'var(--accent)' : 'transparent',
+                                    color: activeTab === key ? 'var(--bg-base)' : 'var(--fg-muted)'
+                                }}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                )}
                 
-                {(tab === "behavior" || tab === "advanced") && (
+                {(resolvedTab === "behavior" || resolvedTab === "advanced") && (
                     <button
                         onClick={handleSave}
                         disabled={isSaving}
@@ -202,9 +231,9 @@ export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advan
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="w-full"
             >
-                {tab === "behavior" && <BehaviorTab config={config} setConfig={updateConfig} />}
-                {tab === "advanced" && <AdvancedTab config={config} setConfig={updateConfig} />}
-                {tab === "datasets" && (
+                {resolvedTab === "behavior" && <BehaviorTab config={config} setConfig={updateConfig} />}
+                {resolvedTab === "advanced" && <AdvancedTab config={config} setConfig={updateConfig} />}
+                {resolvedTab === "datasets" && (
                     <DatasetsTab
                         datasets={datasets}
                         selectedDataset={selectedDataset}
@@ -218,7 +247,7 @@ export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advan
                         handleFileUpload={handleFileUpload}
                     />
                 )}
-                {tab === "sandbox" && (
+                {resolvedTab === "sandbox" && (
                     <SandboxTab
                         testQuery={testQuery}
                         setTestQuery={setTestQuery}
