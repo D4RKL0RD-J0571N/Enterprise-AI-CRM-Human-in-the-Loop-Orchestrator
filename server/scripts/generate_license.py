@@ -1,6 +1,7 @@
 
 import jwt
 import datetime
+import os
 from cryptography.hazmat.primitives import serialization
 
 # Path to your OFFLINE private key
@@ -18,9 +19,17 @@ def generate_license(license_data: dict, private_key_path: str = None) -> str:
     - days_valid (int) - helper to calc expires_at
     """
     if private_key_path is None:
-        import os
         base_dir = os.path.dirname(os.path.abspath(__file__))
-        private_key_path = os.path.join(base_dir, PRIVATE_KEY_PATH)
+        candidates = [
+            os.path.join(base_dir, "..", PRIVATE_KEY_PATH),
+            os.path.join(base_dir, PRIVATE_KEY_PATH),
+        ]
+        for candidate in candidates:
+            if os.path.exists(candidate):
+                private_key_path = candidate
+                break
+        else:
+            private_key_path = candidates[0]
     
     # Calculate Expiration
     days = license_data.pop("days_valid", 365)
