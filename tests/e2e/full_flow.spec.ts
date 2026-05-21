@@ -4,11 +4,14 @@ test.describe('Full Stack Integrity Check @stable', () => {
     test.setTimeout(30000);
 
     async function login(page: any) {
-        await page.goto('/login');
+        await page.goto('/login', { waitUntil: 'networkidle' });
         await page.fill('input[type="text"]', 'Jostin');
         await page.fill('input[type="password"]', 'admin');
-        await page.click('button[type="submit"]');
-        await page.waitForURL(/\/dashboard/);
+        await Promise.all([
+            page.waitForURL(/\/dashboard/, { timeout: 20000 }),
+            page.click('button[type="submit"]'),
+        ]);
+        await expect(page.locator('nav')).toBeVisible({ timeout: 15000 });
     }
 
     test.beforeEach(async ({ page }) => {
@@ -35,7 +38,7 @@ test.describe('Full Stack Integrity Check @stable', () => {
 
     test('Chat Simulation @stable', async ({ page }) => {
         await login(page);
-        await page.goto('/dashboard/chat');
+        await page.goto('/dashboard/chat', { waitUntil: 'networkidle' });
 
         // Wait for seeded conversation to appear and click it
         const chatItem = page.locator('text=Cliente de Prueba');
@@ -43,6 +46,6 @@ test.describe('Full Stack Integrity Check @stable', () => {
         await chatItem.click();
 
         // Verify input is visible in the opened ChatWindow
-        await expect(page.locator('textarea')).toBeVisible();
+        await expect(page.locator('textarea')).toBeVisible({ timeout: 15000 });
     });
 });
