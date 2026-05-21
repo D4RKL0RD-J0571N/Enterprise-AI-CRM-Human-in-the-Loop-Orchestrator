@@ -113,7 +113,7 @@ export default function OrganizationSettings({ tab }: { tab: OrganizationTab }) 
                     </p>
                 </div>
                 {isComposite && (
-                    <div className="hidden sm:flex items-center gap-2 rounded-full border px-1 py-1" style={{ borderColor: 'var(--border)' }}>
+                    <div className="flex items-center gap-2 rounded-full border px-1 py-1" style={{ borderColor: 'var(--border)' }}>
                         <button
                             type="button"
                             onClick={() => setActiveTab("identity")}

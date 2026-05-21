@@ -183,6 +183,7 @@ export const BrandingTab = ({ config, setConfig }: Props) => {
                                                 transform: config.primary_color === c.value ? 'scale(1.1)' : 'scale(1)'
                                             }}
                                             title={c.name}
+                                            aria-label={`Select ${c.name}`}
                                         />
                                     ))}
                                     <div className="relative w-8 h-8 rounded-full border-2 border-dashed flex items-center justify-center cursor-pointer hover:border-[var(--fg-primary)] transition-all"
@@ -228,6 +229,7 @@ export const BrandingTab = ({ config, setConfig }: Props) => {
                                                 transform: ws.secondary_color === c.value ? 'scale(1.1)' : 'scale(1)'
                                             }}
                                             title={c.name}
+                                            aria-label={`Select ${c.name}`}
                                         />
                                     ))}
                                     <div className="relative w-8 h-8 rounded-full border-2 border-dashed flex items-center justify-center cursor-pointer hover:border-[var(--fg-primary)] transition-all"

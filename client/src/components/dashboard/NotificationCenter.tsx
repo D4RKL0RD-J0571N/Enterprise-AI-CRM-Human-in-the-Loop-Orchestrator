@@ -173,7 +173,8 @@ export default function NotificationCenter() {
                     "relative p-2 rounded-xl transition-all duration-200",
                     isOpen ? "bg-accent text-accent-foreground" : "hover:bg-accent/50 text-muted-foreground hover:text-foreground"
                 )}
-                title={t('common.notifications')}
+                title="Notifications"
+                aria-label="Notifications"
             >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
@@ -275,7 +276,7 @@ export default function NotificationCenter() {
                                 }}
                             >
                                 <Info className="w-3.5 h-3.5 mr-2" />
-                                {t('common.view_all_logs')}
+                                View All Activity Log
                             </Button>
                         </div>
                     </div>

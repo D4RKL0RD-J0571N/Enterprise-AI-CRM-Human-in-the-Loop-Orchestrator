@@ -84,7 +84,7 @@ export default function TopBar({ onToggleSidebar }: TopBarProps) {
             {/* Sidebar toggle */}
             <button
                 onClick={onToggleSidebar}
-                aria-label={t('common.toggle_sidebar')}
+                aria-label="Toggle sidebar"
                 className={cn(
                     'rounded-lg p-2 transition-colors shrink-0',
                     'text-[var(--fg-muted)] hover:text-[var(--fg-primary)] hover:bg-[var(--surface-2)]',
