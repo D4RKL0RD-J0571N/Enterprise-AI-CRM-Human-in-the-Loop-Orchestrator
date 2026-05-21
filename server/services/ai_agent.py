@@ -1,4 +1,4 @@
-import openai
+from openai import AsyncOpenAI
 import os
 import json
 import time
@@ -19,9 +19,8 @@ from services.metrics import (
 
 logger = setup_logger("ai_agent")
 
-# OpenAI configuration is now dynamic per request
-# openai.api_key = os.getenv("OPENAI_API_KEY", "lm-studio")
-# openai.api_base = os.getenv("OPENAI_API_BASE", "http://localhost:1234/v1")
+# OpenAI client is now instantiated per-request using DB config
+# Supports: OpenAI, Groq, LM Studio, or any OpenAI-compatible API
 
 class AIAgent:
     def __init__(self):
@@ -125,10 +124,11 @@ class AIAgent:
         
         # 1. Fetch Config
         config = await self._get_active_config(db)
+        fallback_msg = config.get("fallback_message", "I am currently having trouble processing your request.")
         
         if not config.get("is_configured", True):
             return {
-                "content": config["fallback_message"],
+                "content": fallback_msg,
                 "confidence": 0,
                 "metadata": {"intent": "unconfigured", "reasoning": "No active AIConfig found in database."}
             }
@@ -171,7 +171,7 @@ class AIAgent:
         if db:
             from models import Order, Client
             # Find client internal ID from phone
-            client_res = await db.execute(select(Client).filter(Client.phone == str(client_id)))
+            client_res = await db.execute(select(Client).filter(Client.phone_number == str(client_id)))
             client_obj = client_res.scalars().first()
             if client_obj:
                 orders_res = await db.execute(
@@ -272,44 +272,51 @@ class AIAgent:
             "metadata": {"intent": "error", "reasoning": "Exception occurred"}
         }
 
-        if not config.get("openai_api_key") and not openai.api_key:
+        if not config.get("openai_api_key"):
             # Fallback to env var if strictly needed, or fail
-            # For this systme, we prefer DB config
-            if not os.getenv("OPENAI_API_KEY") and config.get("openai_api_base") != "lm-studio": # Allow lm-studio without key
-                logger.warning("OpenAI API Key is missing")
-                return {
-                    "content": "AI Agent: OpenAI API Key not configured.", 
-                    "confidence": 0, 
-                    "metadata": {"intent": "system_error", "reasoning": "Missing API Key"}
-                }
+            env_key = os.getenv("OPENAI_API_KEY") or os.getenv("GROQ_API_KEY")
+            if not env_key:
+                # Allow LM Studio / local models without a key
+                api_base = config.get("openai_api_base", "")
+                if not api_base or "localhost" in api_base or "127.0.0.1" in api_base:
+                    env_key = "lm-studio"  # Dummy key for local inference
+                else:
+                    logger.warning("No API Key configured (DB, OPENAI_API_KEY, or GROQ_API_KEY)")
+                    return {
+                        "content": "AI Agent: No API Key configured. Set one in Settings > Secrets.",
+                        "confidence": 0,
+                        "metadata": {"intent": "system_error", "reasoning": "Missing API Key"}
+                    }
         
         try:
-            # 9. LLM Call (Non-blocking acreate)
+            # 9. LLM Call (Modern OpenAI SDK 1.x+)
             preferred_model = config.get("preferred_model", "gpt-4-turbo")
             
-            # Use provided keys or fall back to global
-            api_key = config.get("openai_api_key") or openai.api_key
-            api_base = config.get("openai_api_base") or openai.api_base
+            # Use provided keys or fall back to environment
+            api_key = config.get("openai_api_key") or os.getenv("OPENAI_API_KEY") or os.getenv("GROQ_API_KEY") or "lm-studio"
+            api_base = config.get("openai_api_base") or os.getenv("OPENAI_API_BASE", "http://localhost:1234/v1")
 
-            # Docker networking fix: 
-            # If running in Docker and pointing to localhost, use host.docker.internal instead
+            # Docker networking fix:
             if api_base:
                 is_local = "localhost" in api_base or "127.0.0.1" in api_base
-                # We can detect docker by env var or presence of /.dockerenv
                 if is_local and (os.path.exists("/.dockerenv") or os.getenv("RUNNING_IN_DOCKER") == "true"):
                     api_base = api_base.replace("localhost", "host.docker.internal").replace("127.0.0.1", "host.docker.internal")
                     logger.info(f"Docker Network Fix: Translated API base to {api_base}")
 
-            response = await openai.ChatCompletion.acreate(
-                model=preferred_model, 
-                messages=messages,
-                temperature=0.3, 
+            # Instantiate per-request client (supports OpenAI, Groq, LM Studio)
+            client = AsyncOpenAI(
                 api_key=api_key,
-                api_base=api_base,
-                request_timeout=60 # Increased for local LLM inference
+                base_url=api_base,
+                timeout=60.0,
+            )
+
+            response = await client.chat.completions.create(
+                model=preferred_model,
+                messages=messages,
+                temperature=0.3,
             )
             
-            content = response.choices[0].message["content"]
+            content = response.choices[0].message.content
             
             # Clean markdown code blocks
             if "```json" in content:
@@ -402,7 +409,7 @@ class AIAgent:
 
             # 11. SaaS Analytics & Audit
             latency_ms = int((time.time() - start_time) * 1000)
-            tokens_used = response.usage.get('total_tokens', 0) if hasattr(response, 'usage') else 0
+            tokens_used = response.usage.total_tokens if response.usage else 0
             
             if latency_ms > 8000:
                 audit_status = "Latency_Violation"

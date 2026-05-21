@@ -24,7 +24,7 @@ def generate_license(license_data: dict, private_key_path: str = None) -> str:
     
     # Calculate Expiration
     days = license_data.pop("days_valid", 365)
-    expires_at = datetime.datetime.utcnow() + datetime.timedelta(days=days)
+    expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=days)
     
     payload = {
         **license_data,

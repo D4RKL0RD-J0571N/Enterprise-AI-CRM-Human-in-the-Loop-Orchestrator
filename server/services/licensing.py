@@ -35,10 +35,10 @@ class LicensingService:
             if not exp_str:
                 raise jwt.InvalidTokenError("Missing expiration")
                 
-            # Parse ISOv8601-like string
-            expires_at = datetime.datetime.fromisoformat(exp_str.replace("Z", ""))
+            # Parse ISOv8601-like string and make it aware if it was Z
+            expires_at = datetime.datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
             
-            if datetime.datetime.utcnow() > expires_at:
+            if datetime.datetime.now(datetime.timezone.utc) > expires_at:
                 raise HTTPException(status_code=402, detail="License Expired. Please renew subscription.")
                 
             return payload

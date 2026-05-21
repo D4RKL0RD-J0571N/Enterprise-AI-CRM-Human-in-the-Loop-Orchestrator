@@ -37,7 +37,7 @@ async def list_products(db: AsyncSession = Depends(get_async_db)):
 
 @router.post("/products")
 async def create_product(req: ProductRequest, db: AsyncSession = Depends(get_async_db), admin: User = Depends(get_admin_user)):
-    product = Product(**req.dict())
+    product = Product(**req.model_dump())
     db.add(product)
     await db.commit()
     await db.refresh(product)

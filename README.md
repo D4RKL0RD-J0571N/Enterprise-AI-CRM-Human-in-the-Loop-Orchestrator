@@ -237,7 +237,7 @@ The system features a comprehensive multi-layer test suite:
    ```
 
 > [!IMPORTANT]
-> **Data Seeding**: Always run `python server/seed_config.py` after a database reset to ensure the system starts with a valid operational configuration and sample data.
+> **Data Seeding**: Always run `python server/scripts/seed_config.py` after a database reset to ensure the system starts with a valid operational configuration and sample data.
 
 ### 🚀 CI/CD Integration
 Integrated GitHub Actions workflows:

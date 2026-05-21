@@ -47,7 +47,7 @@ Este informe documenta las correcciones implementadas para abordar las inconsist
 
 ## 🚀 CI/CD y Confiabilidad Automatizada
 - **CI de Stack Completo**: Se integró GitHub Actions (`qa.yml`) para orquestar pruebas de backend/frontend en vivo.
-- **Sembrado de Base de Datos**: Se implementó `seed_config.py` para asegurar que cada ejecución de prueba comience con una configuración válida.
+- **Sembrado de Base de Datos**: Se implementó `server/scripts/seed_config.py` para asegurar que cada ejecución de prueba comience con una configuración válida.
 - **Ejecución Serial**: Se estandarizó en `--workers=1` en CI/CD para garantizar la estabilidad de SQLite.
 
 ## 📋 Lista de Verificación de Revisión Manual

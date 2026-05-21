@@ -47,7 +47,7 @@ This report documents the fixes implemented to address the UI/UX inconsistencies
 
 ## 🚀 CI/CD & Automated Reliability
 - **Full-Stack CI**: Integrated GitHub Actions (`qa.yml`) to orchestrate live backend/frontend testing.
-- **Database Seeding**: Implemented `seed_config.py` to ensure every test run starts with a valid configuration, preventing logical 404 errors.
+- **Database Seeding**: Implemented `server/scripts/seed_config.py` to ensure every test run starts with a valid configuration, preventing logical 404 errors.
 - **Serial Execution**: Standardized on `--workers=1` in CI/CD to ensure SQLite stability.
 
 ## 📋 Manual Review Checklist

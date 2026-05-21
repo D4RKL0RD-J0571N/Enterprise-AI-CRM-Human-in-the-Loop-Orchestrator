@@ -93,7 +93,7 @@ Shows the effectiveness of the "Monolithic Barrier" (now "Security Sentinel")
 - Added `preferred_model` to `ai_configs` and `ai_config_snapshots`
 - Created `security_audits` table
 
-### Migration v7 (`migrate_db_v7.py`)
+### Migration v7 (`server/migrations/migrate_db_v7.py`)
 - Added `logo_url`, `primary_color`, `ui_density` to `ai_configs`
 - Added `logo_url`, `primary_color`, `version_name`, `is_locked` to `ai_config_snapshots`
 
@@ -219,8 +219,8 @@ interface AIConfigSnapshot {
 ### Backend
 - `server/models.py` - Added branding & version management fields
 - `server/routers/admin.py` - New endpoints for snapshots & branding
-- `server/migrate_db_v6.py` - SaaS observability migration
-- `server/migrate_db_v7.py` - B2B branding migration
+- `server/migrations/migrate_db_v6.py` - SaaS observability migration
+- `server/migrations/migrate_db_v7.py` - B2B branding migration
 
 ### Frontend
 - `client/src/types/admin.ts` - Updated interfaces

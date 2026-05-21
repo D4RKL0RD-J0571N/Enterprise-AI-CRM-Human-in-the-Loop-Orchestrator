@@ -219,10 +219,12 @@ async def approve_message(message_id: int, db: AsyncSession = Depends(get_async_
     # Broadcast update
     client_phone = msg.conversation.client.phone_number
     await manager.broadcast(json.dumps({
+        "type": "message_update",
         "id": msg.id,
         "sender": "agent",
         "content": msg.content,
         "phone": client_phone,
+        "conversation_id": msg.conversation_id,
         "timestamp": msg.timestamp.isoformat(),
         "status": "sent",
         "is_ai_generated": True
@@ -462,10 +464,12 @@ async def send_human_message(conversation_id: int, req: MessageCreate, db: Async
     # Broadcast to sync all dashboard instances
     client_phone = conv.client.phone_number
     await manager.broadcast(json.dumps({
+        "type": "new_message",
         "id": msg.id,
         "sender": "agent",
         "content": msg.content,
         "phone": client_phone,
+        "conversation_id": conversation_id,
         "timestamp": msg.timestamp.isoformat(),
         "status": "sent",
         "is_ai_generated": False

@@ -15,7 +15,7 @@ from main import app
 from database import Base, get_async_db
 from models import User, AIConfig, Product, Order
 from services.auth_service import AuthService
-from generate_license import generate_license
+from scripts.generate_license import generate_license
 
 # Test database setup
 SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
@@ -51,7 +51,7 @@ async def init_test_db():
         session.add(admin_user)
         
         # 2. Create Enterprise License
-        from generate_license import generate_license
+        from scripts.generate_license import generate_license
         test_license_data = {
             "business_name": "Test Shop",
             "plan": "enterprise",
@@ -115,7 +115,7 @@ def test_ecommerce_flow():
 
 async def downgrade_license(plan: str):
     async with TestingSessionLocal() as session:
-        from generate_license import generate_license
+        from scripts.generate_license import generate_license
         test_license_data = {
             "business_name": "Test Shop",
             "plan": plan,

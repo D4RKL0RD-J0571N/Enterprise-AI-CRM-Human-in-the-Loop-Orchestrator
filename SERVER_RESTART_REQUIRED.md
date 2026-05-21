@@ -18,7 +18,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 ## What We Fixed
 1. ✅ Ran `migrate_db_v6.py` - Added `preferred_model` column
-2. ✅ Ran `migrate_db_v7.py` - Added branding columns (`logo_url`, `primary_color`, `ui_density`)
+2. ✅ Ran `server/migrations/migrate_db_v7.py` - Added branding columns (`logo_url`, `primary_color`, `ui_density`)
 3. ✅ Ran `fix_config_defaults.py` - Set default values for existing record
 4. ✅ Added defensive `getattr()` in `admin.py` - Handles stale cache gracefully
 

@@ -35,7 +35,7 @@ Antes de presionar "Implementar", realice esta "Comprobación de cordura" manual
 | **Comprobación visual** | Abra la pestaña de Branding; cambie el tamaño del navegador a anchos de "móvil" y "tableta". |
 | **Comprobación de consola** | Abra DevTools; haga clic en "Ver registro de actividad". ¿Hay errores rojos? |
 | **Comprobación de autenticación** | Cierre la sesión y vuelva a iniciarla. (El fallo "silencioso" más común). |
-| **Comprobación de Sembrado** | Ejecute `python server/seed_config.py` y verifique los datos de muestra en el Chat. |
+| **Comprobación de Sembrado** | Ejecute `python server/scripts/seed_config.py` y verifique los datos de muestra en el Chat. |
 
 ## 🛡️ Reglas de seguridad de Senior QA
 

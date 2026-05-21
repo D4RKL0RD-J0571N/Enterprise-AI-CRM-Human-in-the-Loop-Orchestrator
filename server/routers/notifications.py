@@ -5,7 +5,7 @@ from database import get_async_db
 from models import Notification
 from routers.auth import get_current_user
 from typing import List
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
@@ -20,8 +20,7 @@ class NotificationResponse(BaseModel):
     timestamp: datetime
     metadata_json: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 @router.get("/", response_model=List[NotificationResponse])
 async def get_notifications(

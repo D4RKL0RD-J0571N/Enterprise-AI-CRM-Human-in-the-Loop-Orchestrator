@@ -3,7 +3,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import whatsapp, websocket, conversations, admin, auth, system, ecommerce, clients, notifications, search, dashboard
 from database import engine, Base
-from prometheus_client import make_asgi_app
 from logger import setup_logger
 
 import os
@@ -12,7 +11,10 @@ import sys
 logger = setup_logger("main")
 
 # CORS Configurations
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS", 
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
+).split(",")
 
 # Create tables
 try:
@@ -51,14 +53,6 @@ from sqlalchemy import select
 from database import SessionLocal
 from models import AIConfig
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 @app.middleware("http")
 async def license_enforcer(request: Request, call_next):
     # Bypass for automated tests
@@ -72,7 +66,9 @@ async def license_enforcer(request: Request, call_next):
         "/metrics", 
         "/docs", 
         "/openapi.json", 
-        "/admin/license" # Crucial: Allow uploading the key!
+        "/admin",   # Allow all admin routes (config, license, branding, etc.)
+        "/ws",      # WebSocket connections
+        "/system",  # System health/status endpoints
     ]
     
     # Skip OPTIONS requests (CORS preflight)
@@ -140,9 +136,19 @@ app.include_router(search.router)
 app.include_router(dashboard.router)
 app.include_router(system.router)
 
-# Prometheus Metrics
-metrics_app = make_asgi_app()
-app.mount("/metrics", metrics_app)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Prometheus Metrics — Disabled for demo deployment
+# To re-enable: pip install prometheus_client, uncomment below
+# from prometheus_client import make_asgi_app
+# metrics_app = make_asgi_app()
+# app.mount("/metrics", metrics_app)
 
 @app.get("/")
 def root():
