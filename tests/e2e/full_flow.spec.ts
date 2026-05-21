@@ -3,6 +3,17 @@ import { test, expect } from '@playwright/test';
 test.describe('Full Stack Integrity Check @stable', () => {
     test.setTimeout(30000);
 
+    async function login(page: any) {
+        await page.goto('/login', { waitUntil: 'networkidle' });
+        await page.fill('input[type="text"]', 'Jostin');
+        await page.fill('input[type="password"]', 'admin');
+        await Promise.all([
+            page.waitForURL(/\/dashboard/, { timeout: 20000 }),
+            page.click('button[type="submit"]'),
+        ]);
+        await expect(page.locator('nav')).toBeVisible({ timeout: 15000 });
+    }
+
     test.beforeEach(async ({ page }) => {
         page.on('console', msg => console.log(`BROWSER [${msg.type()}]: ${msg.text()}`));
         page.on('request', request => console.log(`FETCH START: ${request.method()} ${request.url()}`));
@@ -15,34 +26,19 @@ test.describe('Full Stack Integrity Check @stable', () => {
     });
 
     test('Admin Login Flow @stable', async ({ page }) => {
-        await page.goto('/login');
-        await page.locator('input[type="text"]').type('Jostin', { delay: 50 });
-        await page.locator('input[type="password"]').type('admin', { delay: 50 });
-
-        await Promise.all([
-            page.waitForURL(/\/dashboard/, { timeout: 15000 }),
-            page.click('button[type="submit"]')
-        ]);
-
+        await login(page);
         await expect(page.locator('nav')).toBeVisible();
     });
 
     test('Dashboard Interactions @stable', async ({ page }) => {
-        await page.goto('/login');
-        await page.fill('input[type="text"]', 'Jostin');
-        await page.fill('input[type="password"]', 'admin');
-        await page.click('button[type="submit"]');
-        await page.waitForURL(/\/dashboard/);
-        await expect(page.locator('text=/Ingresos|Revenue/i').first()).toBeVisible();
+        await login(page);
+        await expect(page.locator('h1')).toContainText(/Welcome back|Bienvenido de nuevo|Overview/i);
+        await expect(page.getByText(/Total Interactions|Interacciones Totales/i)).toBeVisible();
     });
 
     test('Chat Simulation @stable', async ({ page }) => {
-        await page.goto('/login');
-        await page.fill('input[type="text"]', 'Jostin');
-        await page.fill('input[type="password"]', 'admin');
-        await page.click('button[type="submit"]');
-        await page.waitForURL(/\/dashboard/);
-        await page.click('a[href="/dashboard/chat"]');
+        await login(page);
+        await page.goto('/dashboard/chat', { waitUntil: 'networkidle' });
 
         // Wait for seeded conversation to appear and click it
         const chatItem = page.locator('text=Cliente de Prueba');
@@ -50,6 +46,6 @@ test.describe('Full Stack Integrity Check @stable', () => {
         await chatItem.click();
 
         // Verify input is visible in the opened ChatWindow
-        await expect(page.locator('input[placeholder*="mensaje"], input[placeholder*="message"]')).toBeVisible();
+        await expect(page.locator('textarea')).toBeVisible({ timeout: 15000 });
     });
 });

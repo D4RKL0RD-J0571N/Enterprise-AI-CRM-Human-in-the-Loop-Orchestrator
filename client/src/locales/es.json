@@ -29,7 +29,12 @@
             "feedback": "Promedio Feedback",
             "response_time": "Tiempo Respuesta",
             "total_clients": "Total Clientes",
-            "active_conversations": "Conversaciones Activas"
+            "active_conversations": "Conversaciones Activas",
+            "total_interactions": "Interacciones Totales",
+            "ai_resolution": "Resolución IA",
+            "active_leads": "Leads Activos",
+            "trust_score": "Nivel de Confianza",
+            "verified": "Verificado"
         },
         "activity": {
             "title": "Actividad Reciente",

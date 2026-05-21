@@ -188,7 +188,7 @@ El sistema cuenta con una suite de pruebas integral en múltiples niveles:
    ```
 
 > [!IMPORTANT]
-> **Sembrado de Datos**: Ejecute siempre `python server/seed_config.py` después de reiniciar la base de datos para garantizar que el sistema comience con una configuración operativa válida y datos de muestra.
+> **Sembrado de Datos**: Ejecute siempre `python server/scripts/seed_config.py` después de reiniciar la base de datos para garantizar que el sistema comience con una configuración operativa válida y datos de muestra.
 
 ### 🚀 Integración CI/CD
 Flujos de trabajo de GitHub Actions integrados:

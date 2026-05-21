@@ -60,3 +60,5 @@ export const API_ENDPOINTS = {
         chat: `${WS_BASE_URL}/ws/chat`,
     }
 };
+
+export const authEmitter = new EventTarget();

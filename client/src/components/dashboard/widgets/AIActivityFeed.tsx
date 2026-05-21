@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { useTranslation } from "react-i18next";
 import { API_ENDPOINTS } from '../../../lib/api';
-import { Zap, MessageSquare, Shield, Activity } from 'lucide-react';
+import { Zap, MessageSquare, Shield, Activity, Inbox } from 'lucide-react';
 
 export default function AIActivityFeed() {
     const { t } = useTranslation();
@@ -27,6 +27,13 @@ export default function AIActivityFeed() {
         return Activity;
     };
 
+    const getIconColor = (action: string) => {
+        if (action.includes('MESSAGE')) return 'text-primary';
+        if (action.includes('SECURITY')) return 'text-amber-400';
+        if (action.includes('AI')) return 'text-emerald-400';
+        return 'text-muted-foreground';
+    };
+
     useEffect(() => {
         const fetchActivity = async () => {
             try {
@@ -41,36 +48,59 @@ export default function AIActivityFeed() {
     }, [token]);
 
     return (
-        <div className="col-span-4 rounded-xl border bg-card text-card-foreground shadow-sm">
-            <div className="p-6">
-                <h3 className="font-semibold leading-none tracking-tight">{t('dashboard.activity.title')}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{t('dashboard.activity.subtitle')}</p>
-
-                <div className="mt-4 space-y-4">
-                    {isLoading ? (
-                        [1, 2, 3].map(i => <div key={i} className="h-16 bg-muted animate-pulse rounded-lg" />)
-                    ) : activities.length === 0 ? (
-                        <p className="text-xs text-muted-foreground italic text-center py-8">{t('dashboard.activity.empty')}</p>
-                    ) : activities.map((log) => {
-                        const Icon = getIcon(log.action);
-                        return (
-                            <div key={log.id} className="flex items-start gap-4 pb-4 mb-4 border-b last:border-0 last:mb-0 last:pb-0">
-                                <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg">
-                                    <Icon className="w-4 h-4 text-indigo-500" />
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="text-sm font-medium leading-none">
-                                        {log.action.replace(/_/g, ' ')}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {log.resource}: {log.details || t('dashboard.activity.no_details')}
-                                    </p>
-                                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{formatTimestamp(log.timestamp)}</p>
-                                </div>
-                            </div>
-                        );
-                    })}
+        <div className="space-y-4">
+            {/* ── Section Header (no card wrapper) ── */}
+            <div className="flex items-center justify-between">
+                <div>
+                    <h3 className="text-sm font-bold text-foreground">{t('dashboard.activity.title')}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t('dashboard.activity.subtitle')}</p>
                 </div>
+            </div>
+
+            {/* ── Activity Items ── */}
+            <div className="rounded-xl border border-border bg-card overflow-hidden">
+                {isLoading ? (
+                    <div className="p-4 space-y-3">
+                        {[1, 2, 3].map(i => <div key={i} className="h-14 bg-muted/50 animate-pulse rounded-lg" />)}
+                    </div>
+                ) : activities.length === 0 ? (
+                    <div className="py-12 flex flex-col items-center justify-center text-center">
+                        <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-3">
+                            <Inbox className="w-6 h-6 text-muted-foreground" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground">
+                            {t('dashboard.activity.empty')}
+                        </p>
+                        <p className="text-xs text-muted-foreground/60 mt-1">
+                            {t('common.all_caught_up')}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-border">
+                        {activities.map((log) => {
+                            const Icon = getIcon(log.action);
+                            const iconColor = getIconColor(log.action);
+                            return (
+                                <div key={log.id} className="flex items-start gap-3 px-4 py-3 hover:bg-accent/30 transition-colors">
+                                    <div className="p-2 bg-muted rounded-lg shrink-0 mt-0.5">
+                                        <Icon className={`w-4 h-4 ${iconColor}`} />
+                                    </div>
+                                    <div className="flex-1 min-w-0 space-y-0.5">
+                                        <p className="text-sm font-medium leading-tight text-foreground truncate">
+                                            {log.action.replace(/_/g, ' ')}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground truncate">
+                                            {log.resource}: {log.details || t('dashboard.activity.no_details')}
+                                        </p>
+                                    </div>
+                                    <span className="text-[10px] text-muted-foreground font-mono tabular-nums shrink-0 mt-1">
+                                        {formatTimestamp(log.timestamp)}
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -434,7 +434,12 @@
             "feedback": "Avg Feedback",
             "response_time": "Response Time",
             "total_clients": "Total Clients",
-            "active_conversations": "Active Conversations"
+            "active_conversations": "Active Conversations",
+            "total_interactions": "Total Interactions",
+            "ai_resolution": "AI Resolution Rate",
+            "active_leads": "Active Leads",
+            "trust_score": "Trust Score",
+            "verified": "Verified"
         },
         "activity": {
             "title": "Recent Activity",

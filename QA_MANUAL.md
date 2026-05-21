@@ -35,7 +35,7 @@ Before you hit "Deploy," run this 5-minute manual "Sanity Check":
 | **Visual Check** | Open Branding tab; resize browser to "Mobile" and "Tablet" widths. |
 | **Console Check** | Open DevTools; click "View Activity Log." Are there red errors? |
 | **Auth Check** | Log out and log back in. (The most common "silent" fail). |
-| **Seeding Check** | Run `python server/seed_config.py` and verify sample data in Chat. |
+| **Seeding Check** | Run `python server/scripts/seed_config.py` and verify sample data in Chat. |
 
 ## 🛡️ Senior QA Safety Rules
 

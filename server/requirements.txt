@@ -1,6 +1,6 @@
 fastapi>=0.100.0
 uvicorn
-openai==0.28.1
+openai>=1.0.0
 python-dotenv
 requests
 passlib[bcrypt]
@@ -12,8 +12,10 @@ sqlalchemy>=2.0.0
 pydantic>=2.0.0
 aiosqlite
 cryptography
-celery
-redis
-prometheus_client
 websockets
 pyjwt==2.8.0
+asyncpg
+psycopg2-binary
+# celery           # Deferred: Not used in current architecture
+# redis            # Deferred: Using FastAPI BackgroundTasks instead
+# prometheus_client # Deferred: Optional, metrics.py has no-op stubs

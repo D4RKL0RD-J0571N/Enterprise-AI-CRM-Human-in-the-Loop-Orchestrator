@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+
+import { authEmitter } from '../lib/api';
 
 interface User {
     username: string;
@@ -23,7 +25,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     useEffect(() => {
         const savedUser = localStorage.getItem('auth_user');
         if (savedUser && token) {
-            setUser(JSON.parse(savedUser));
+            try {
+                setUser(JSON.parse(savedUser));
+            } catch (e) {
+                console.error("Corrupted auth_user data, clearing session", e);
+                localStorage.removeItem('auth_user');
+                localStorage.removeItem('auth_token');
+                setToken(null);
+            }
         }
     }, [token]);
 
@@ -34,12 +43,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('auth_user', JSON.stringify(newUser));
     };
 
-    const logout = () => {
+    const logout = useCallback(() => {
         setToken(null);
         setUser(null);
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_user');
-    };
+    }, []);
+
+    useEffect(() => {
+        const handleLogout = () => {
+            console.warn("Global 401 intercepted. Forcing logout.");
+            logout();
+        };
+        authEmitter.addEventListener('logout', handleLogout);
+        return () => authEmitter.removeEventListener('logout', handleLogout);
+    }, [logout]);
 
     return (
         <AuthContext.Provider value={{

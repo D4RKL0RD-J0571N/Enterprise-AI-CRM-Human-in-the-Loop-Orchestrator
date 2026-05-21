@@ -1,52 +1,60 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Product Management Deep Test @stable', () => {
-    test.beforeEach(async ({ page }) => {
-        // Login as Jostin
-        await page.goto('/login');
+    async function login(page: any) {
+        await page.goto('/login', { waitUntil: 'networkidle' });
         await page.fill('input[type="text"]', 'Jostin');
         await page.fill('input[type="password"]', 'admin');
-        await page.click('button[type="submit"]');
-        await page.waitForURL(/\/dashboard/);
+        await Promise.all([
+            page.waitForURL(/\/dashboard/, { timeout: 20000 }),
+            page.click('button[type="submit"]'),
+        ]);
+        await expect(page.locator('nav')).toBeVisible({ timeout: 15000 });
+    }
+
+    test.beforeEach(async ({ page }) => {
+        await login(page);
     });
 
     test('Full Product CRUD Lifecycle', async ({ page }) => {
         // 1. Navigate to Products
-        await page.click('a[href="/dashboard/products"]');
+        await page.goto('/dashboard/products', { waitUntil: 'networkidle' });
         await expect(page).toHaveURL(/\/dashboard\/products/);
+        await expect(page.getByRole('heading', { name: /Products|Productos/i })).toBeVisible();
 
         // 2. Open Create Modal
-        const createBtn = page.locator('button:has-text("Nuevo"), button:has-text("Crear"), button:has-text("Add"), button:has-text("New")');
-        if (await createBtn.count() > 0) {
-            await createBtn.first().click();
-        } else {
-            // Fallback for icon-only button
-            await page.click('button.bg-blue-600');
-        }
+        await page.locator('button:has-text("Create Product"), button:has-text("Crear Producto"), button:has-text("Create"), button:has-text("Crear")').first().click();
 
         // 3. Fill Form
         const testName = `Deep Test Prod ${Date.now()}`;
-        await page.fill('input[name="name"]', testName);
-        await page.fill('textarea[name="description"]', 'Component-level integration test');
-        await page.fill('input[name="price"]', '150');
-        await page.fill('input[name="stock_quantity"]', '50');
-        await page.click('button[type="submit"]');
+        const updatedName = `${testName} Updated`;
+        const form = page.locator('form').last();
+        await form.waitFor({ state: 'visible', timeout: 15000 });
+        await form.locator('input[type="text"]').first().fill(testName);
+        await form.locator('textarea').fill('Component-level integration test');
+        await form.locator('input[type="number"]').first().fill('150');
+        await form.locator('input[type="number"]').nth(1).fill('50');
+        await form.locator('button[type="submit"]').click();
 
         // 4. Verify in List
         await expect(page.locator(`text=${testName}`)).toBeVisible();
 
         // 5. Edit
-        await page.click(`tr:has-text("${testName}") button:has-text("Edit"), tr:has-text("${testName}") button:has-text("Editar"), tr:has-text("${testName}") .lucide-edit`);
-        await page.fill('input[name="price"]', '200');
-        await page.click('button[type="submit"]');
-        await expect(page.locator(`text=200`)).toBeVisible();
+        const row = page.locator(`tr:has-text("${testName}")`);
+        await row.waitFor({ state: 'visible', timeout: 15000 });
+        await row.locator('button[title="Edit"], button[title="Editar"]').click();
+        const editForm = page.locator('form').last();
+        await editForm.waitFor({ state: 'visible', timeout: 15000 });
+        await editForm.locator('input[type="text"]').first().fill(updatedName);
+        await editForm.locator('button[type="submit"]').click();
+        await expect(page.locator(`text=${updatedName}`)).toBeVisible();
 
         // 6. Delete
-        await page.click(`tr:has-text("${testName}") button:has-text("Delete"), tr:has-text("${testName}") button:has-text("Eliminar"), tr:has-text("${testName}") .lucide-trash`);
-        // Confirm modal if exists
-        const confirmBtn = page.locator('button:has-text("Confirm"), button:has-text("Eliminar"), button:has-text("Delete")');
-        if (await confirmBtn.count() > 0) await confirmBtn.click();
+        page.once('dialog', dialog => dialog.accept());
+        const deleteBtn = page.locator(`tr:has-text("${updatedName}") button[title="Delete"], tr:has-text("${updatedName}") button[title="Eliminar"]`);
+        await deleteBtn.waitFor({ state: 'visible', timeout: 15000 });
+        await deleteBtn.click();
 
-        await expect(page.locator(`text=${testName}`)).not.toBeVisible();
+        await expect(page.locator(`text=${updatedName}`)).not.toBeVisible();
     });
 });

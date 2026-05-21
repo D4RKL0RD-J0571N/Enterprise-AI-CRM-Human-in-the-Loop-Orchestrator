@@ -90,7 +90,7 @@ Logs are structured (JSON) and include timestamps and reasoning traces.
 ### 8. CI/CD Pipeline & Automated Verification
 The system is protected by a multi-stage GitHub Actions pipeline:
 - **Unit Logic**: Backend and Frontend builds are verified on every push.
-- **Full-Stack Orchestration**: The CI environment spins up a live FastAPI backend, seeds it with `seed_config.py`, and runs Playwright E2E tests against a real (SQLite) data baseline.
+- **Full-Stack Orchestration**: The CI environment spins up a live FastAPI backend, seeds it with `server/scripts/seed_config.py`, and runs Playwright E2E tests against a real (SQLite) data baseline.
 - **Resilient Verification**: Tests run with isolated workers (`--workers=1`) to ensure SQLite stability and deterministic results.
 
 ---
@@ -162,6 +162,6 @@ graph TD
 - **Idempotency**: Every API action carries a deterministic UUID; duplicate events ignored server-side.
 - **Backpressure**: WebSocket broadcasts maintain per-client bounded queues; slow consumers dropped gracefully.
 - **Resilience**: AI inference wrapped with timeouts; latency violations flagged in audit logs.
-- **Data Integrity**: Automated seeding (`seed_config.py`) ensures a stable system baseline for tests and first-runs.
+- **Data Integrity**: Automated seeding (`server/scripts/seed_config.py`) ensures a stable system baseline for tests and first-runs.
 - **Observability**: Every subsystem emits metrics; integrated Prometheus exporter ensures transparent performance tracking.
 - **Extendability**: New LLM backends or guardrail rules can be added without core rewrites.

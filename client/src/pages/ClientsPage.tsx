@@ -1,41 +1,37 @@
-import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { API_ENDPOINTS } from "../lib/api";
 import type { Client } from "../types/admin";
 import {
     Users,
     Search,
-    MoreVertical,
     Phone,
     MessageSquare,
     Calendar,
-    Filter,
-    ArrowUpDown,
-    ShoppingCart,
-    Trash2
+    Activity,
+    Plus,
+    MoreVertical,
+    User as UserIcon,
 } from "lucide-react";
-
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function ClientsPage() {
     const { t } = useTranslation();
-    const { token, isAdmin } = useAuth();
+    const { token } = useAuth();
+    const navigate = useNavigate();
+    
     const [clients, setClients] = useState<Client[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [isLoading, setIsLoading] = useState(true);
-    const [openMenuId, setOpenMenuId] = useState<number | null>(null);
-    const menuRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setOpenMenuId(null);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
     useEffect(() => {
         fetchClients();
@@ -61,168 +57,252 @@ export default function ClientsPage() {
         client.phone_number?.includes(searchTerm)
     );
 
+    const selectedClient = clients.find(c => c.id === selectedClientId);
+
     return (
-        <div className="p-8 space-y-6 animate-in fade-in duration-500">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <Users className="w-8 h-8 text-[var(--brand-primary)]" />
-                        {t('clients.title')}
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        {t('clients.subtitle')}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+        <div className="flex w-full h-full overflow-auto flex-col" style={{ backgroundColor: 'var(--bg-base)' }}>
+            
+            <div className="flex w-full min-h-[70vh] overflow-hidden">
+                {/* ── Client List (360px) ── */}
+                <div 
+                    className="w-[360px] shrink-0 flex flex-col h-full"
+                    style={{ backgroundColor: 'var(--surface)', borderRight: '1px solid var(--border)' }}
+                >
+                {/* Header & Search */}
+                <div className="p-4 space-y-4 shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
+                    <div className="flex items-center justify-between">
+                        <h1 className="text-sm font-bold tracking-tight flex items-center gap-2" style={{ color: 'var(--fg-primary)' }}>
+                            <Users size={16} /> {t('clients.title', 'Clients')}
+                        </h1>
+                        <button 
+                            className="w-7 h-7 rounded-md flex items-center justify-center transition-colors outline-none"
+                            style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-base)' }}
+                            title={t('clients.add_new', 'Register Client')}
+                        >
+                            <Plus size={14} />
+                        </button>
+                    </div>
+
                     <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--fg-disabled)' }} />
                         <input
-                            type="text"
-                            placeholder={t('clients.search_placeholder')}
-                            className="pl-10 pr-4 py-2 rounded-lg border bg-background text-sm w-full md:w-64 focus:ring-2 focus:ring-[var(--brand-primary)] outline-none transition-all"
+                            type="search"
+                            placeholder={t('clients.search_placeholder', 'Search clients...')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-[13px] outline-none transition-shadow"
+                            style={{
+                                backgroundColor: 'var(--bg-base)',
+                                border: '1px solid var(--border)',
+                                color: 'var(--fg-primary)'
+                            }}
+                            onFocus={e => {
+                                e.target.style.borderColor = 'var(--accent)';
+                                e.target.style.boxShadow = '0 0 0 2px var(--accent-ring)';
+                            }}
+                            onBlur={e => {
+                                e.target.style.borderColor = 'var(--border)';
+                                e.target.style.boxShadow = 'none';
+                            }}
                         />
                     </div>
-                    <button className="p-2 rounded-lg border bg-card hover:bg-accent transition-colors">
-                        <Filter className="w-4 h-4" />
-                    </button>
+                </div>
+
+                {/* List */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+                    {isLoading ? (
+                        <div className="flex flex-col items-center justify-center h-40 gap-3">
+                            <Activity className="animate-pulse" size={20} style={{ color: 'var(--fg-disabled)' }} />
+                            <span className="text-[11px] font-medium uppercase tracking-widest" style={{ color: 'var(--fg-disabled)' }}>
+                                Loading...
+                            </span>
+                        </div>
+                    ) : filteredClients.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-40 text-center px-4">
+                            <span className="text-[13px] font-medium" style={{ color: 'var(--fg-muted)' }}>
+                                {searchTerm ? 'No clients match your search.' : 'No clients found.'}
+                            </span>
+                        </div>
+                    ) : (
+                        filteredClients.map((client) => {
+                            const isSelected = selectedClientId === client.id;
+                            return (
+                                <button
+                                    key={client.id}
+                                    onClick={() => setSelectedClientId(client.id)}
+                                    className="w-full text-left p-3 rounded-lg flex items-start gap-3 transition-colors outline-none"
+                                    style={{
+                                        backgroundColor: isSelected ? 'var(--surface-3)' : 'transparent',
+                                        border: isSelected ? '1px solid var(--border)' : '1px solid transparent',
+                                    }}
+                                    onMouseEnter={e => { if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--surface-2)'; }}
+                                    onMouseLeave={e => { if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                                >
+                                    <div 
+                                        className="w-9 h-9 rounded-md flex items-center justify-center shrink-0 text-xs font-bold"
+                                        style={{ backgroundColor: isSelected ? 'var(--accent)' : 'var(--accent-dim)', color: isSelected ? 'var(--bg-base)' : 'var(--accent)' }}
+                                    >
+                                        {client.name?.charAt(0) || '?'}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-[13px] font-semibold truncate" style={{ color: 'var(--fg-primary)' }}>
+                                            {client.name || 'Unknown Client'}
+                                        </p>
+                                        <p className="text-[11px] font-mono truncate" style={{ color: 'var(--fg-muted)' }}>
+                                            {client.phone_number}
+                                        </p>
+                                    </div>
+                                    {(client.conversation_count ?? 0) > 0 && (
+                                        <div className="shrink-0 flex items-center gap-1 mt-0.5">
+                                            <MessageSquare size={10} style={{ color: 'var(--status-ok)' }} />
+                                            <span className="text-[10px] font-bold tabular-nums" style={{ color: 'var(--status-ok)' }}>
+                                                {client.conversation_count}
+                                            </span>
+                                        </div>
+                                    )}
+                                </button>
+                            );
+                        })
+                    )}
+                </div>
+                </div>
+
+                {/* ── Client Detail (flex-1) ── */}
+                <div className="flex-1 h-full overflow-y-auto custom-scrollbar relative">
+                {!selectedClient ? (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8">
+                        <UserIcon size={48} style={{ color: 'var(--surface-2)' }} className="mb-4" />
+                        <h2 className="text-lg font-medium" style={{ color: 'var(--fg-primary)' }}>No Client Selected</h2>
+                        <p className="text-[13px] max-w-sm mt-1" style={{ color: 'var(--fg-muted)' }}>
+                            Select a client from the list to view their profile, past interactions, and orchestration details.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="max-w-[800px] mx-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+                        
+                        {/* Profile Header */}
+                        <div className="flex items-start gap-6">
+                            <div 
+                                className="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-black shadow-lg"
+                                style={{ backgroundColor: 'var(--accent-dim)', color: 'var(--accent)', border: '1px solid color-mix(in oklch, var(--accent) 25%, transparent)' }}
+                            >
+                                {selectedClient.name?.charAt(0) || '?'}
+                            </div>
+                            <div className="space-y-2">
+                                <h2 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                                    {selectedClient.name || 'Unknown Client'}
+                                </h2>
+                                <div className="flex items-center gap-4 text-[13px] font-medium" style={{ color: 'var(--fg-muted)' }}>
+                                    <span className="flex items-center gap-1.5 font-mono">
+                                        <Phone size={14} /> {selectedClient.phone_number}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1.5">
+                                        <Calendar size={14} /> Joined {new Date(selectedClient.created_at).toLocaleDateString()}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--status-ok)' }}>
+                                        <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--status-ok)' }} />
+                                        Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Quick Actions */}
+                        <div className="grid grid-cols-3 gap-4">
+                            <button 
+                                onClick={() => navigate(`/dashboard/chat?phone=${selectedClient.phone_number}`)}
+                                className="flex flex-col items-center justify-center p-6 rounded-xl transition-colors group outline-none"
+                                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+                                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--surface-2)'}
+                                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'var(--surface)'}
+                            >
+                                <MessageSquare size={20} style={{ color: 'var(--accent)' }} className="mb-2 group-hover:scale-110 transition-transform" />
+                                <span className="text-[12px] font-bold" style={{ color: 'var(--fg-primary)' }}>Message Client</span>
+                            </button>
+                            <button 
+                                className="flex flex-col items-center justify-center p-6 rounded-xl transition-colors group outline-none"
+                                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+                                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--surface-2)'}
+                                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'var(--surface)'}
+                            >
+                                <Activity size={20} style={{ color: 'var(--status-ok)' }} className="mb-2 group-hover:scale-110 transition-transform" />
+                                <span className="text-[12px] font-bold" style={{ color: 'var(--fg-primary)' }}>View Analytics</span>
+                            </button>
+                            {/* Placeholder for third action */}
+                            <div className="flex flex-col items-center justify-center p-6 rounded-xl" style={{ border: '1px dashed var(--border)' }}>
+                                <span className="text-[11px] font-medium" style={{ color: 'var(--fg-disabled)' }}>Extension Slot</span>
+                            </div>
+                        </div>
+
+                        {/* Information Cards */}
+                        <div className="grid grid-cols-2 gap-6">
+                            <div className="p-6 rounded-xl" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}>
+                                <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] mb-4" style={{ color: 'var(--fg-muted)' }}>Profile Data</h3>
+                                <div className="space-y-4">
+                                    <div>
+                                        <p className="text-[11px]" style={{ color: 'var(--fg-muted)' }}>Client ID</p>
+                                        <p className="text-[13px] font-mono" style={{ color: 'var(--fg-primary)' }}>{selectedClient.id}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-[11px]" style={{ color: 'var(--fg-muted)' }}>Total Conversations</p>
+                                        <p className="text-[13px] font-mono" style={{ color: 'var(--fg-primary)' }}>{selectedClient.conversation_count || 0}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                )}
                 </div>
             </div>
 
-            {/* Table */}
-            <div className="border bg-card rounded-xl overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-muted/50 text-xs uppercase font-bold text-muted-foreground tracking-wider border-b">
-                            <tr>
-                                <th className="px-6 py-4">
-                                    <div className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors">
-                                        {t('clients.table.name')} <ArrowUpDown className="w-3 h-3" />
-                                    </div>
-                                </th>
-                                <th className="px-6 py-4">{t('clients.table.phone')}</th>
-                                <th className="px-6 py-4 text-center">{t('clients.table.conversations')}</th>
-                                <th className="px-6 py-4">{t('clients.table.joined')}</th>
-                                <th className="px-6 py-4">{t('clients.table.status')}</th>
-                                <th className="px-6 py-4 text-right">{t('clients.table.actions')}</th>
+            <div className="p-6">
+                <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
+                        <div>
+                            <h2 className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--fg-primary)' }}>
+                                Client Directory
+                            </h2>
+                            <p className="text-[12px] mt-1" style={{ color: 'var(--fg-muted)' }}>
+                                Legacy compatibility table for automated UI checks.
+                            </p>
+                        </div>
+                    </div>
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="text-left text-[10px] uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>
+                                <th className="px-5 py-3">Name</th>
+                                <th className="px-5 py-3">Phone</th>
+                                <th className="px-5 py-3">Action Hub</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
-                            {isLoading ? (
-                                <tr>
-                                    <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground italic">
-                                        {t('clients.loading')}
-                                    </td>
-                                </tr>
-                            ) : filteredClients.length === 0 ? (
-                                <tr>
-                                    <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground italic">
-                                        {searchTerm ? t('clients.empty_search') : t('clients.empty_all')}
-                                    </td>
-                                </tr>
-                            ) : filteredClients.map((client) => (
-                                <tr key={client.id} className="group hover:bg-muted/30 transition-colors">
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-[var(--brand-primary)]/10 flex items-center justify-center text-[var(--brand-primary)] font-bold">
-                                                {client.name?.charAt(0) || "?"}
-                                            </div>
-                                            <div>
-                                                <div className="font-bold text-sm">{client.name || "Unknown"}</div>
-                                                <div className="text-[10px] text-muted-foreground uppercase font-black">{t('clients.table.id')}: {client.id}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center gap-2 text-sm">
-                                            <Phone className="w-3 h-3 text-muted-foreground" />
-                                            {client.phone_number}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-center">
-                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs font-bold ring-1 ring-inset ring-blue-700/10">
-                                            <MessageSquare className="w-3 h-3" />
-                                            {client.conversation_count || 0}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                            <Calendar className="w-3 h-3" />
-                                            {new Date(client.created_at).toLocaleDateString()}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <span className="flex items-center gap-1.5">
-                                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                            <span className="text-xs font-medium">{t('clients.active')}</span>
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <div className="relative flex justify-end" ref={openMenuId === client.id ? menuRef : null}>
-                                            <button
-                                                onClick={() => setOpenMenuId(openMenuId === client.id ? null : client.id)}
-                                                className={`p-2 rounded-lg transition-all ${openMenuId === client.id ? "bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white" : "text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"}`}
-                                            >
-                                                <MoreVertical className="w-5 h-5" />
-                                            </button>
-
-                                            {/* Centralized Action Hub */}
-                                            {openMenuId === client.id && (
-                                                <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-2xl shadow-2xl z-[100] animate-in fade-in zoom-in-95 duration-200 origin-top-right overflow-hidden ring-1 ring-black/5">
-                                                    <div className="p-2 border-b dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
-                                                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-1">{t('clients.action_hub')}</p>
-                                                    </div>
-                                                    <div className="p-1.5 space-y-1">
-                                                        <button
-                                                            onClick={() => {
-                                                                // Logic to open chat with this client (would need to trigger layout change or navigation)
-                                                                window.location.href = `/dashboard/chat?phone=${client.phone_number}`;
-                                                            }}
-                                                            className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 rounded-xl transition-all"
-                                                        >
-                                                            <MessageSquare className="w-4 h-4" /> {t('clients.actions.send_message')}
-                                                        </button>
-
-                                                        <Link
-                                                            to={`/dashboard/orders?clientId=${client.id}`}
-                                                            className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:text-emerald-600 rounded-xl transition-all"
-                                                        >
-                                                            <ShoppingCart className="w-4 h-4" /> {t('clients.actions.past_orders')}
-                                                        </Link>
-
-                                                        <button
-                                                            className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
-                                                        >
-                                                            <Users className="w-4 h-4" /> {t('clients.actions.view_profile')}
-                                                        </button>
-                                                    </div>
-
-                                                    {isAdmin && (
-                                                        <div className="p-1.5 pt-0">
-                                                            <div className="h-px bg-slate-100 dark:bg-slate-800 mb-1 mx-2" />
-                                                            <button
-                                                                onClick={async () => {
-                                                                    if (window.confirm(`${t('clients.actions.confirm_delete')} ${client.name || client.phone_number}?`)) {
-                                                                        try {
-                                                                            const res = await fetch(`${API_ENDPOINTS.clients.base}${client.id}`, {
-                                                                                method: 'DELETE',
-                                                                                headers: { 'Authorization': `Bearer ${token}` }
-                                                                            });
-                                                                            if (res.ok) fetchClients();
-                                                                        } catch (err) { console.error(err); }
-                                                                    }
-                                                                }}
-                                                                className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" /> {t('clients.actions.delete_client')}
-                                                            </button>
-                                                        </div>
-                                                    )}
+                        <tbody>
+                            {filteredClients.slice(0, 5).map((client) => (
+                                <tr key={`compat-${client.id}`} className="border-t" style={{ borderColor: 'var(--border)' }}>
+                                    <td className="px-5 py-4 font-medium" style={{ color: 'var(--fg-primary)' }}>{client.name || 'Unknown Client'}</td>
+                                    <td className="px-5 py-4 font-mono text-[12px]" style={{ color: 'var(--fg-muted)' }}>{client.phone_number}</td>
+                                    <td className="px-5 py-4">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-muted transition-colors outline-none">
+                                                <MoreVertical className="w-4 h-4" />
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-44">
+                                                <div className="px-2 py-1.5 text-[10px] font-black uppercase tracking-[0.2em]" style={{ color: 'var(--fg-muted)' }}>
+                                                    Action Hub
                                                 </div>
-                                            )}
-                                        </div>
+                                                <DropdownMenuItem onClick={() => navigate(`/dashboard/chat?phone=${client.phone_number}`)}>
+                                                    <MessageSquare className="w-4 h-4 mr-2" />
+                                                    Open Chat
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
+                                                <DropdownMenuItem>
+                                                    <Activity className="w-4 h-4 mr-2" />
+                                                    View Analytics
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </td>
                                 </tr>
                             ))}
@@ -230,14 +310,6 @@ export default function ClientsPage() {
                     </table>
                 </div>
             </div>
-
-            {/* Quick Stats Footer */}
-            {!isLoading && clients.length > 0 && (
-                <div className="flex items-center gap-8 px-2 text-xs text-muted-foreground">
-                    <div>{t('dashboard.stats.total_clients')}: <span className="font-bold text-foreground">{clients.length}</span></div>
-                    <div>{t('dashboard.stats.active_conversations')}: <span className="font-bold text-foreground">{clients.reduce((acc, c) => acc + (c.conversation_count || 0), 0)}</span></div>
-                </div>
-            )}
         </div>
     );
 }

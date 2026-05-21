@@ -1,4 +1,31 @@
-from prometheus_client import Counter, Histogram
+"""
+Metrics module - Provides Prometheus-compatible counters and histograms.
+
+Uses prometheus_client when available, falls back to no-op stubs
+for lightweight deployments (e.g., Render free tier without prometheus).
+"""
+
+try:
+    from prometheus_client import Counter, Histogram
+except ImportError:
+    # No-op stubs for deployment without prometheus_client
+    class _NoOpMetric:
+        """Stub metric that silently ignores all operations."""
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def labels(self, **kwargs):
+            return self
+
+        def inc(self, amount=1):
+            pass
+
+        def observe(self, value):
+            pass
+
+    Counter = _NoOpMetric
+    Histogram = _NoOpMetric
+
 
 # Metrics Definitions
 

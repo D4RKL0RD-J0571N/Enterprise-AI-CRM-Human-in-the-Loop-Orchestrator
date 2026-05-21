@@ -199,7 +199,7 @@ cd server
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-python main.py
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 ### Frontend Setup
@@ -207,6 +207,12 @@ python main.py
 cd client
 npm install
 npm run dev
+```
+
+If port `5173` is already in use, start Vite on a different port:
+```bash
+cd client
+npm run dev -- --host 127.0.0.1 --port 5174
 ```
 
 ### Local LLM Setup
@@ -231,7 +237,7 @@ The system features a comprehensive multi-layer test suite:
    ```
 
 > [!IMPORTANT]
-> **Data Seeding**: Always run `python server/seed_config.py` after a database reset to ensure the system starts with a valid operational configuration and sample data.
+> **Data Seeding**: Always run `python server/scripts/seed_config.py` after a database reset to ensure the system starts with a valid operational configuration and sample data.
 
 ### 🚀 CI/CD Integration
 Integrated GitHub Actions workflows:

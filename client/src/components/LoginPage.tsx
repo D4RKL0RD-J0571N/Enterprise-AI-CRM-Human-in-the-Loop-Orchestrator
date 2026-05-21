@@ -1,135 +1,224 @@
-import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { Lock, User, Shield, ArrowRight } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import { API_ENDPOINTS } from "../lib/api";
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { Lock, User, ArrowRight, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { API_ENDPOINTS } from '../lib/api';
+import { useNavigate } from 'react-router-dom';
 
 export default function LoginPage() {
     const { t } = useTranslation();
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
+    const navigate = useNavigate();
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [error, setError] = useState('');
     const { login } = useAuth();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
-        setError("");
+        setError('');
 
         try {
             const formData = new URLSearchParams();
-            formData.append("username", username);
-            formData.append("password", password);
+            formData.append('username', username);
+            formData.append('password', password);
 
             const res = await fetch(API_ENDPOINTS.auth.login, {
-                method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                body: formData
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData,
             });
 
             if (res.ok) {
                 const data = await res.json();
                 login(data.access_token, { username, role: data.role });
+                navigate('/dashboard');
             } else {
                 const data = await res.json();
-                setError(data.detail || t('auth.error_failed'));
+                setError(data.detail || t('auth.error_failed', 'Authentication failed.'));
             }
         } catch (err) {
-            setError(t('auth.error_unreachable'));
+            setError(t('auth.error_unreachable', 'Service unreachable.'));
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen w-full bg-[var(--brand-bg)] flex items-center justify-center p-6 relative overflow-hidden">
-            {/* Ambient Background Elements */}
-            <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[var(--brand-primary)]/20 blur-[120px] rounded-full scale-150 animate-pulse"></div>
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[var(--brand-secondary)]/20 blur-[120px] rounded-full scale-150 animate-pulse delay-700"></div>
+        <div className="flex min-h-screen w-full font-sans" style={{ backgroundColor: 'var(--bg-base)' }}>
+            
+            {/* ── Left Panel: Brand / Ambient ── */}
+            <div className="hidden lg:flex flex-col relative w-[45%] overflow-hidden shrink-0 border-r" style={{ borderColor: 'var(--border)' }}>
+                {/* Ambient glow */}
+                <div 
+                    className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full blur-[120px] pointer-events-none opacity-20 mix-blend-screen"
+                    style={{ backgroundColor: 'var(--accent)' }}
+                />
+                
+                {/* Grid dots */}
+                <div 
+                    className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                    style={{ backgroundImage: 'radial-gradient(circle, var(--fg-primary) 1px, transparent 1px)', backgroundSize: '64px 64px' }} 
+                />
+
+                <div className="relative z-10 flex flex-col justify-between h-full p-12">
+                    {/* Brand Logo */}
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent)' }}>
+                            <ShieldCheck size={24} style={{ color: 'var(--bg-base)' }} />
+                        </div>
+                        <span className="text-xl font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                            CarBlock <span style={{ color: 'var(--accent)' }}>CRM</span>
+                        </span>
+                    </div>
+
+                    {/* Marketing Copy */}
+                    <div className="space-y-6 max-w-sm">
+                        <h1 className="text-4xl font-bold tracking-tight leading-[1.1]" style={{ color: 'var(--fg-primary)' }}>
+                            Precision Orchestration.
+                        </h1>
+                        <p className="text-[13px] leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+                            Operator environment for human-in-the-loop AI interactions. 
+                            Secure access only. Activity is monitored and logged.
+                        </p>
+                    </div>
+
+                    {/* Version */}
+                    <div className="flex items-center gap-3">
+                        <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--status-ok)' }} />
+                        <span className="text-[11px] font-mono tracking-widest uppercase" style={{ color: 'var(--fg-muted)' }}>
+                            System Nominal · v4.0.0
+                        </span>
+                    </div>
+                </div>
             </div>
 
-            <div className="w-full max-w-md relative z-10">
-                <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-10 rounded-[32px] shadow-2xl space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                    <div className="text-center space-y-2">
-                        <div className="inline-flex p-4 bg-[var(--brand-primary)]/10 rounded-2xl border border-[var(--brand-primary)]/20 mb-2">
-                            <Shield className="w-8 h-8 text-[var(--brand-primary)]" />
-                        </div>
-                        <h1 className="text-3xl font-black text-white tracking-tight">{t('auth.title')}</h1>
-                        <p className="text-gray-400 text-sm font-medium">{t('auth.subtitle')}</p>
+            {/* ── Right Panel: Form ── */}
+            <div className="flex-1 flex flex-col items-center justify-center p-6 relative">
+                
+                {/* Mobile-only logo */}
+                <div className="lg:hidden flex items-center gap-3 mb-12">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent)' }}>
+                        <ShieldCheck size={24} style={{ color: 'var(--bg-base)' }} />
+                    </div>
+                    <span className="text-xl font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                        CarBlock <span style={{ color: 'var(--accent)' }}>CRM</span>
+                    </span>
+                </div>
+
+                <div className="w-full max-w-[380px] space-y-8">
+                    
+                    <div className="space-y-2">
+                        <h2 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                            Operator Login
+                        </h2>
+                        <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>
+                            Enter your credentials to access the workspace.
+                        </p>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5">
+                        
                         <div className="space-y-1.5">
-                            <label htmlFor="username" className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-1 cursor-pointer select-none">{t('auth.label_identity')}</label>
-                            <div className="relative group">
-                                <label htmlFor="username" className="absolute left-4 top-1/2 -translate-y-1/2 cursor-text">
-                                    <User className="w-4 h-4 text-slate-500 group-focus-within:text-[var(--brand-primary)] transition-colors" />
-                                </label>
+                            <label className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>
+                                Identity
+                            </label>
+                            <div className="relative">
+                                <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--fg-disabled)' }} />
                                 <input
-                                    id="username"
                                     type="text"
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
-                                    placeholder={t('auth.placeholder_username')}
-                                    spellCheck={false}
-                                    autoComplete="username"
-                                    className="w-full bg-[var(--brand-surface)]/50 border border-[var(--brand-border)] rounded-2xl py-4 pl-12 pr-4 text-white text-base focus:ring-2 focus:ring-[var(--brand-primary)]/50 focus:border-[var(--brand-primary)]/50 transition-all outline-none"
+                                    placeholder="operator@carblock.com"
                                     required
+                                    className="w-full pl-10 pr-4 rounded-lg text-[13px] font-medium transition-shadow outline-none"
+                                    style={{
+                                        height: 44,
+                                        backgroundColor: 'var(--surface)',
+                                        border: '1px solid var(--border)',
+                                        color: 'var(--fg-primary)'
+                                    }}
+                                    onFocus={(e) => {
+                                        e.target.style.borderColor = 'var(--accent)';
+                                        e.target.style.boxShadow = '0 0 0 3px var(--accent-ring)';
+                                    }}
+                                    onBlur={(e) => {
+                                        e.target.style.borderColor = 'var(--border)';
+                                        e.target.style.boxShadow = 'none';
+                                    }}
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-1.5">
-                            <label htmlFor="password" className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-1 cursor-pointer select-none">{t('auth.label_credentials')}</label>
-                            <div className="relative group">
-                                <label htmlFor="password" className="absolute left-4 top-1/2 -translate-y-1/2 cursor-text">
-                                    <Lock className="w-4 h-4 text-slate-500 group-focus-within:text-[var(--brand-primary)] transition-colors" />
-                                </label>
+                            <label className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>
+                                Passkey
+                            </label>
+                            <div className="relative">
+                                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--fg-disabled)' }} />
                                 <input
-                                    id="password"
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder={t('auth.placeholder_password')}
-                                    autoComplete="current-password"
-                                    className="w-full bg-[var(--brand-surface)]/50 border border-[var(--brand-border)] rounded-2xl py-4 pl-12 pr-4 text-white text-base focus:ring-2 focus:ring-[var(--brand-primary)]/50 focus:border-[var(--brand-primary)]/50 transition-all outline-none"
+                                    placeholder="••••••••"
                                     required
+                                    className="w-full pl-10 pr-4 rounded-lg font-mono text-[13px] transition-shadow outline-none"
+                                    style={{
+                                        height: 44,
+                                        backgroundColor: 'var(--surface)',
+                                        border: '1px solid var(--border)',
+                                        color: 'var(--fg-primary)'
+                                    }}
+                                    onFocus={(e) => {
+                                        e.target.style.borderColor = 'var(--accent)';
+                                        e.target.style.boxShadow = '0 0 0 3px var(--accent-ring)';
+                                    }}
+                                    onBlur={(e) => {
+                                        e.target.style.borderColor = 'var(--border)';
+                                        e.target.style.boxShadow = 'none';
+                                    }}
                                 />
                             </div>
+                            
+                            {error && (
+                                <div className="flex items-center gap-2 mt-2 p-2.5 rounded-md" style={{ backgroundColor: 'color-mix(in oklch, var(--status-err) 10%, transparent)', border: '1px solid color-mix(in oklch, var(--status-err) 20%, transparent)' }}>
+                                    <AlertCircle size={14} style={{ color: 'var(--status-err)' }} className="shrink-0" />
+                                    <p className="text-[11px] font-medium leading-none" style={{ color: 'var(--status-err)' }}>{error}</p>
+                                </div>
+                            )}
                         </div>
-
-                        {error && (
-                            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs font-bold text-center animate-in fade-in slide-in-from-top-2">
-                                {error}
-                            </div>
-                        )}
 
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full text-white font-black py-4 rounded-2xl shadow-lg shadow-[var(--brand-primary)]/30 transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2 group hover-premium select-none"
-                            style={{ background: 'linear-gradient(to right, var(--brand-primary), var(--brand-secondary))' }}
+                            className="w-full h-11 rounded-lg flex items-center justify-center gap-2 text-[12px] font-bold uppercase tracking-widest transition-all outline-none disabled:opacity-50 mt-2 hover:brightness-110 active:scale-[0.98]"
+                            style={{
+                                backgroundColor: 'var(--accent)',
+                                color: 'var(--bg-base)',
+                                border: '1px solid transparent'
+                            }}
+                            onFocus={(e) => {
+                                e.target.style.boxShadow = '0 0 0 3px var(--accent-ring)';
+                            }}
+                            onBlur={(e) => {
+                                e.target.style.boxShadow = 'none';
+                            }}
                         >
                             {isLoading ? (
-                                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                                <Loader2 size={16} className="animate-spin" />
                             ) : (
                                 <>
-                                    {t('auth.button_login')}
-                                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                    Authorize Access
+                                    <ArrowRight size={16} />
                                 </>
                             )}
                         </button>
                     </form>
 
-                    <div className="pt-4 text-center border-t border-white/5">
-                        <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest">
-                            {t('auth.footer_authorized')}
-                        </p>
-                    </div>
                 </div>
             </div>
+            
         </div>
     );
 }

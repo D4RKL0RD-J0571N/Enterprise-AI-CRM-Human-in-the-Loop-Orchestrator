@@ -1,0 +1,77 @@
+/* ============================================================
+   CarBlock CRM — Design Token Source of Truth
+   tokens.css — ALL values defined here. Nowhere else.
+   
+   Contrast verified (WCAG 2.1 AA):
+     --fg-primary on --bg-base:  16.64:1 ✓
+     --fg-primary on --surface:  15.60:1 ✓
+     --fg-muted   on --bg-base:   5.90:1 ✓
+     --fg-muted   on --surface:   5.55:1 ✓
+     --accent     on --bg-base:   6.10:1 ✓
+   ============================================================ */
+
+:root {
+
+  /* ── Surfaces ─────────────────────────────────────────── */
+  --bg-base:      oklch(8%   0.005 250);   /* #0c0d11 — canvas */
+  --surface:      oklch(11%  0.006 250);   /* #14151c — cards, panels */
+  --surface-2:    oklch(14%  0.007 250);   /* #1c1d27 — hover, elevated */
+  --surface-3:    oklch(17%  0.008 250);   /* #232436 — popovers */
+
+  /* ── Borders ──────────────────────────────────────────── */
+  --border:       oklch(22%  0.008 250);   /* #2a2b38 — hairline separators */
+  --border-focus: var(--accent);            /* reuse accent for focus rings */
+
+  /* ── Foreground ───────────────────────────────────────── */
+  --fg-primary:   oklch(95%  0.005 250);   /* #ededf2 — primary text */
+  --fg-muted:     oklch(62%  0.010 250);   /* #8a8d9d — secondary, ≥5.5:1 */
+  --fg-disabled:  oklch(40%  0.006 250);   /* #555665 — disabled states */
+
+  /* ── Brand Accent ─────────────────────────────────────── */
+  --accent:       oklch(72%  0.160  55);   /* #d97706 — CarBlock amber */
+  --accent-dim:   oklch(72%  0.160  55 / 0.12); /* tinted bg for active states */
+  --accent-ring:  oklch(72%  0.160  55 / 0.40); /* focus ring outer */
+
+  /* ── Status ───────────────────────────────────────────── */
+  --status-ok:    oklch(70%  0.140 160);   /* #22c55e analogue */
+  --status-warn:  oklch(78%  0.150  75);   /* amber-yellow */
+  --status-err:   oklch(55%  0.180  25);   /* #dc2626 analogue */
+
+  /* ── Typography ───────────────────────────────────────── */
+  --font-sans:    'Geist Sans', system-ui, -apple-system, sans-serif;
+  --font-mono:    'Geist Mono', 'JetBrains Mono', monospace;
+
+  /* ── Spacing (8pt grid) ───────────────────────────────── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* ── Radius ───────────────────────────────────────────── */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+
+  /* ── Sidebar ──────────────────────────────────────────── */
+  --sidebar-w:           240px;
+  --sidebar-w-collapsed:  64px;
+  --topbar-h:             56px;
+
+  /* ── Motion ───────────────────────────────────────────── */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast:  150ms;
+  --dur-base:  250ms;
+  --dur-slow:  400ms;
+
+  /* ── Z-index layers (never use arbitrary values) ─────── */
+  --z-sidebar:  10;
+  --z-topbar:   20;
+  --z-dropdown: 30;
+  --z-modal:    40;
+  --z-toast:    50;
+}
