@@ -75,50 +75,52 @@ export function LicenseTab() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold dark:text-white flex items-center gap-2">
-                    <Key className="w-5 h-5 text-[var(--brand-primary)]" />
+                <h2 className="text-xl font-semibold flex items-center gap-2" style={{ color: 'var(--fg-primary)' }}>
+                    <Key size={20} style={{ color: 'var(--accent)' }} />
                     {t('admin.license.title')}
                 </h2>
-                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${status === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" :
-                        "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                    }`}>
+                <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider" 
+                    style={{ 
+                        backgroundColor: status === "active" ? 'color-mix(in oklch, var(--emerald) 20%, transparent)' : 'color-mix(in oklch, var(--destructive) 20%, transparent)',
+                        color: status === "active" ? 'var(--emerald)' : 'var(--destructive)'
+                    }}>
                     {t(`admin.license.${status}`)}
                 </span>
             </div>
 
             {/* Status Card */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border dark:border-gray-700">
+            <div className="p-6 rounded-[2rem] shadow-sm border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                 {status === "loading" ? (
                     <div className="flex items-center justify-center p-6">
-                        <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+                        <Loader2 className="w-6 h-6 animate-spin" style={{ color: 'var(--fg-muted)' }} />
                     </div>
                 ) : status === "active" && payload ? (
                     <div className="space-y-4">
                         <div className="flex items-start gap-4">
-                            <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-full">
-                                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+                            <div className="p-3 rounded-full" style={{ backgroundColor: 'color-mix(in oklch, var(--emerald) 20%, transparent)' }}>
+                                <CheckCircle size={32} style={{ color: 'var(--emerald)' }} />
                             </div>
                             <div>
-                                <h3 className="text-lg font-bold dark:text-white">{payload.business_name}</h3>
-                                <p className="text-sm text-gray-500 mb-2">
-                                    {t('admin.license.plan')}: <span className="uppercase font-semibold">{payload.plan}</span>
+                                <h3 className="text-lg font-bold" style={{ color: 'var(--fg-primary)' }}>{payload.business_name}</h3>
+                                <p className="text-[13px] mb-2" style={{ color: 'var(--fg-muted)' }}>
+                                    {t('admin.license.plan')}: <span className="uppercase font-semibold" style={{ color: 'var(--fg-primary)' }}>{payload.plan}</span>
                                 </p>
-                                <p className="text-xs text-gray-400">
+                                <p className="text-[11px]" style={{ color: 'var(--fg-muted)' }}>
                                     {t('admin.license.expires')}: {new Date(payload.expires_at).toLocaleDateString()}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
-                            <div className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded border dark:border-gray-700">
-                                <span className="block text-gray-500 text-xs uppercase">{t('admin.license.max_seats')}</span>
-                                <span className="font-mono font-bold dark:text-gray-200">{payload.max_seats}</span>
+                        <div className="grid grid-cols-2 gap-4 mt-4 text-[13px]">
+                            <div className="p-3 rounded-xl border" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                                <span className="block text-[11px] uppercase mb-1" style={{ color: 'var(--fg-muted)' }}>{t('admin.license.max_seats')}</span>
+                                <span className="font-mono font-bold" style={{ color: 'var(--fg-primary)' }}>{payload.max_seats}</span>
                             </div>
-                            <div className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded border dark:border-gray-700">
-                                <span className="block text-gray-500 text-xs uppercase">{t('admin.license.features')}</span>
+                            <div className="p-3 rounded-xl border" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                                <span className="block text-[11px] uppercase mb-1" style={{ color: 'var(--fg-muted)' }}>{t('admin.license.features')}</span>
                                 <div className="flex flex-wrap gap-1 mt-1">
                                     {payload.features.map(f => (
-                                        <span key={f} className="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-[10px]">
+                                        <span key={f} className="px-1.5 py-0.5 rounded text-[10px] font-bold" style={{ backgroundColor: 'color-mix(in oklch, var(--info) 20%, transparent)', color: 'var(--info)' }}>
                                             {f}
                                         </span>
                                     ))}
@@ -128,9 +130,9 @@ export function LicenseTab() {
                     </div>
                 ) : (
                     <div className="text-center py-6">
-                        <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-                        <h3 className="text-lg font-medium dark:text-white">{t('admin.license.action_required')}</h3>
-                        <p className="text-gray-500 text-sm max-w-md mx-auto">
+                        <AlertTriangle className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--amber)' }} />
+                        <h3 className="text-lg font-medium" style={{ color: 'var(--fg-primary)' }}>{t('admin.license.action_required')}</h3>
+                        <p className="text-[13px] max-w-md mx-auto mt-2" style={{ color: 'var(--fg-muted)' }}>
                             {t('admin.license.no_license_found')}
                         </p>
                     </div>
@@ -138,25 +140,29 @@ export function LicenseTab() {
             </div>
 
             {/* Upload Form */}
-            <div className="bg-gray-50 dark:bg-[var(--brand-surface)] p-6 rounded-lg border dark:border-[var(--brand-border)]">
-                <h3 className="text-sm font-semibold mb-3 dark:text-gray-200">{t('admin.license.update_key')}</h3>
+            <div className="p-6 rounded-[2rem] border shadow-sm" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <h3 className="text-[13px] font-semibold mb-3" style={{ color: 'var(--fg-primary)' }}>{t('admin.license.update_key')}</h3>
                 <textarea
                     value={licenseKey}
                     onChange={(e) => setLicenseKey(e.target.value)}
                     placeholder={t('admin.license.placeholder')}
-                    className="w-full h-24 p-3 text-xs font-mono bg-white dark:bg-gray-900 border dark:border-gray-700 rounded-md focus:ring-2 focus:ring-[var(--brand-primary)] outline-none mb-3 resize-none"
+                    className="w-full h-24 p-3 text-[12px] font-mono rounded-xl border outline-none mb-3 resize-none transition-all"
+                    style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                    onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                    onBlur={e => e.currentTarget.style.boxShadow = 'none'}
                     spellCheck={false}
                 />
 
-                {error && <p className="text-red-500 text-xs mb-3">{error}</p>}
-                {message && <p className="text-green-500 text-xs mb-3">{message}</p>}
+                {error && <p className="text-[11px] font-bold mb-3" style={{ color: 'var(--destructive)' }}>{error}</p>}
+                {message && <p className="text-[11px] font-bold mb-3" style={{ color: 'var(--emerald)' }}>{message}</p>}
 
                 <button
                     onClick={handleUpload}
                     disabled={isSubmitting || !licenseKey}
-                    className="px-4 py-2 bg-[var(--brand-primary)] text-white text-sm font-medium rounded-md hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    className="px-6 py-3 font-black rounded-xl transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 outline-none border-none shadow-xl"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-base)' }}
                 >
-                    {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {isSubmitting && <Loader2 size={16} className="animate-spin" />}
                     {t('admin.license.activate')}
                 </button>
             </div>

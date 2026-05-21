@@ -21,6 +21,10 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
@@ -31,5 +35,8 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "src/**/_backup/**/*"
   ]
 }

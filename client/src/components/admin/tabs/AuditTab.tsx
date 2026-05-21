@@ -21,18 +21,28 @@ export const AuditTab = ({ audits, auditLogs, refreshAudits }: Props) => {
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {/* View Switcher */}
-            <div className="flex gap-2 p-1 bg-gray-100 dark:bg-gray-800 w-fit rounded-2xl border dark:border-gray-700">
+            <div className="flex gap-2 p-1 rounded-2xl border w-fit" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                 <button
                     onClick={() => setView("security")}
-                    className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-black transition-all ${view === "security" ? "bg-white dark:bg-gray-700 shadow-md text-blue-500" : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"}`}
+                    className="flex items-center gap-2 px-6 py-2 rounded-xl text-[11px] font-black transition-all outline-none"
+                    style={{ 
+                        backgroundColor: view === "security" ? 'var(--surface)' : 'transparent',
+                        color: view === "security" ? 'var(--info)' : 'var(--fg-muted)',
+                        boxShadow: view === "security" ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : 'none'
+                    }}
                 >
-                    <Shield className="w-4 h-4" /> {t('admin.audit.security_scans') || "AI SECURITY SCANS"}
+                    <Shield size={16} /> {t('admin.audit.security_scans', 'AI SECURITY SCANS')}
                 </button>
                 <button
                     onClick={() => setView("operational")}
-                    className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-black transition-all ${view === "operational" ? "bg-white dark:bg-gray-700 shadow-md text-indigo-500" : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"}`}
+                    className="flex items-center gap-2 px-6 py-2 rounded-xl text-[11px] font-black transition-all outline-none"
+                    style={{ 
+                        backgroundColor: view === "operational" ? 'var(--surface)' : 'transparent',
+                        color: view === "operational" ? '#8b5cf6' : 'var(--fg-muted)', // purple-500 equivalent
+                        boxShadow: view === "operational" ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : 'none'
+                    }}
                 >
-                    <Activity className="w-4 h-4" /> {t('admin.audit.operational_registry') || "OPERATIONAL REGISTRY"}
+                    <Activity size={16} /> {t('admin.audit.operational_registry', 'OPERATIONAL REGISTRY')}
                 </button>
             </div>
 
@@ -40,103 +50,106 @@ export const AuditTab = ({ audits, auditLogs, refreshAudits }: Props) => {
                 <>
                     {/* KPI Overview */}
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border dark:border-gray-800 shadow-sm">
+                        <div className="p-6 rounded-3xl border shadow-sm" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                             <div className="flex items-center gap-3 mb-2">
-                                <Shield className="w-5 h-5 text-blue-500" />
-                                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('admin.audit.total_scans') || "Total Scans"}</span>
+                                <Shield size={20} style={{ color: 'var(--info)' }} />
+                                <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.total_scans', 'Total Scans')}</span>
                             </div>
-                            <div className="text-3xl font-black dark:text-white">{(audits || []).length}</div>
+                            <div className="text-3xl font-black" style={{ color: 'var(--fg-primary)' }}>{(audits || []).length}</div>
                         </div>
-                        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border dark:border-gray-800 shadow-sm">
+                        <div className="p-6 rounded-3xl border shadow-sm" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                             <div className="flex items-center gap-3 mb-2">
-                                <AlertTriangle className="w-5 h-5 text-red-500" />
-                                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('admin.audit.blocked') || "Blocked"}</span>
+                                <AlertTriangle size={20} style={{ color: 'var(--destructive)' }} />
+                                <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.blocked', 'Blocked')}</span>
                             </div>
-                            <div className="text-3xl font-black text-red-500">{(audits || []).filter(a => a.status === 'Blocked').length}</div>
+                            <div className="text-3xl font-black" style={{ color: 'var(--destructive)' }}>{(audits || []).filter(a => a.status === 'Blocked').length}</div>
                         </div>
-                        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border dark:border-gray-800 shadow-sm">
+                        <div className="p-6 rounded-3xl border shadow-sm" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                             <div className="flex items-center gap-3 mb-2">
-                                <Clock className="w-5 h-5 text-amber-500" />
-                                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('admin.audit.avg_latency') || "Avg. Latency"}</span>
+                                <Clock size={20} style={{ color: 'var(--amber)' }} />
+                                <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.avg_latency', 'Avg. Latency')}</span>
                             </div>
-                            <div className="text-3xl font-black dark:text-white">
+                            <div className="text-3xl font-black" style={{ color: 'var(--fg-primary)' }}>
                                 {(audits || []).length > 0 ? Math.round((audits || []).reduce((acc, current) => acc + (current.latency_ms || 0), 0) / (audits || []).length) : 0}ms
                             </div>
                         </div>
-                        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border dark:border-gray-800 shadow-sm">
+                        <div className="p-6 rounded-3xl border shadow-sm" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                             <div className="flex items-center gap-3 mb-2">
-                                <Brain className="w-5 h-5 text-purple-500" />
-                                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('admin.audit.total_tokens') || "Total Tokens"}</span>
+                                <Brain size={20} style={{ color: '#8b5cf6' }} />
+                                <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.total_tokens', 'Total Tokens')}</span>
                             </div>
-                            <div className="text-3xl font-black dark:text-white">
+                            <div className="text-3xl font-black" style={{ color: 'var(--fg-primary)' }}>
                                 {(audits || []).reduce((acc, current) => acc + (current.tokens_used || 0), 0)}
                             </div>
                         </div>
                     </div>
 
                     {/* Security Table */}
-                    <div className="bg-white dark:bg-gray-900 rounded-3xl border dark:border-gray-800 shadow-sm overflow-hidden">
-                        <div className="p-6 border-b dark:border-gray-800 flex justify-between items-center bg-gray-50/50 dark:bg-gray-900/50">
+                    <div className="rounded-[2rem] border shadow-sm overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <div className="p-6 border-b flex justify-between items-center" style={{ backgroundColor: 'color-mix(in oklch, var(--surface-2) 30%, transparent)', borderColor: 'var(--border)' }}>
                             <div>
-                                <h2 className="text-lg font-black dark:text-white flex items-center gap-2">
-                                    <Shield className="w-5 h-5 text-blue-500" /> {t('admin.audit.security_logs_title') || "Security Audit Logs"}
+                                <h2 className="text-lg font-black flex items-center gap-2" style={{ color: 'var(--fg-primary)' }}>
+                                    <Shield size={20} style={{ color: 'var(--info)' }} /> {t('admin.audit.security_logs_title', 'Security Audit Logs')}
                                 </h2>
-                                <p className="text-xs text-gray-500 mt-1">{t('admin.audit.security_logs_desc') || "Real-time monitoring of AI domains and safety policies"}</p>
+                                <p className="text-[11px] mt-1" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.security_logs_desc', 'Real-time monitoring of AI domains and safety policies')}</p>
                             </div>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-gray-50/50 dark:bg-gray-800/50 text-[10px] uppercase font-black text-gray-400 tracking-widest border-b dark:border-gray-800">
-                                        <th className="px-6 py-4">{t('common.timestamp') || "Timestamp"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.message') || "Input Message"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.domain_intent') || "Domain / Intent"}</th>
-                                        <th className="px-6 py-4">{t('common.status') || "Status"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.latency') || "Latency"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.model') || "Model"}</th>
+                                    <tr className="text-[10px] uppercase font-black tracking-widest border-b" style={{ backgroundColor: 'color-mix(in oklch, var(--surface-2) 30%, transparent)', color: 'var(--fg-muted)', borderColor: 'var(--border)' }}>
+                                        <th className="px-6 py-4">{t('common.timestamp', 'Timestamp')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.message', 'Input Message')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.domain_intent', 'Domain / Intent')}</th>
+                                        <th className="px-6 py-4">{t('common.status', 'Status')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.latency', 'Latency')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.model', 'Model')}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y dark:divide-gray-800">
+                                <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
                                     {audits.length === 0 ? (
                                         <tr>
-                                            <td colSpan={6} className="px-6 py-12 text-center text-gray-400 italic font-medium">{t('admin.audit.no_scans') || "No security scans found"}</td>
+                                            <td colSpan={6} className="px-6 py-12 text-center italic font-medium" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.no_scans', 'No security scans found')}</td>
                                         </tr>
                                     ) : audits.map((audit) => (
-                                        <tr key={audit.id} className="group hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                                        <tr key={audit.id} className="group transition-colors" style={{ backgroundColor: 'transparent' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'color-mix(in oklch, var(--surface-2) 30%, transparent)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
                                             <td className="px-6 py-4">
-                                                <div className="text-[10px] text-gray-400 font-mono">
+                                                <div className="text-[10px] font-mono" style={{ color: 'var(--fg-muted)' }}>
                                                     {new Date(audit.timestamp).toLocaleString()}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <div className="text-xs font-medium dark:text-white max-w-xs truncate" title={audit.input_message}>
+                                                <div className="text-[12px] font-medium max-w-xs truncate" title={audit.input_message} style={{ color: 'var(--fg-primary)' }}>
                                                     {audit.input_message}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1">
-                                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-black uppercase ${audit.domain === 'Commercial/Logistics' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
+                                                    <span className="text-[9px] px-2 py-0.5 rounded-full font-black uppercase" style={{ 
+                                                        backgroundColor: audit.domain === 'Commercial/Logistics' ? 'color-mix(in oklch, var(--emerald) 20%, transparent)' : 'color-mix(in oklch, var(--destructive) 20%, transparent)', 
+                                                        color: audit.domain === 'Commercial/Logistics' ? 'var(--emerald)' : 'var(--destructive)' 
+                                                    }}>
                                                         {audit.domain}
                                                     </span>
-                                                    <div className="text-[10px] text-gray-500 font-bold">{audit.intent} ({audit.confidence}%)</div>
+                                                    <div className="text-[10px] font-bold" style={{ color: 'var(--fg-muted)' }}>{audit.intent} ({audit.confidence}%)</div>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-2">
-                                                    {audit.status === 'Passed' ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <Shield className="w-4 h-4 text-red-500" />}
-                                                    <span className={`text-[10px] font-black uppercase ${audit.status === 'Passed' ? 'text-emerald-500' : 'text-red-500'}`}>
-                                                        {audit.status === 'Passed' ? (t('admin.audit.status_passed') || "Passed") : (t('admin.audit.status_blocked') || "Blocked")}
+                                                    {audit.status === 'Passed' ? <CheckCircle size={16} style={{ color: 'var(--emerald)' }} /> : <Shield size={16} style={{ color: 'var(--destructive)' }} />}
+                                                    <span className="text-[10px] font-black uppercase" style={{ color: audit.status === 'Passed' ? 'var(--emerald)' : 'var(--destructive)' }}>
+                                                        {audit.status === 'Passed' ? (t('admin.audit.status_passed', 'Passed')) : (t('admin.audit.status_blocked', 'Blocked'))}
                                                     </span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <div className={`text-xs font-mono font-bold ${audit.latency_ms > 2000 ? 'text-amber-500' : 'text-gray-500'}`}>
+                                                <div className={`text-[12px] font-mono font-bold`} style={{ color: audit.latency_ms > 2000 ? 'var(--amber)' : 'var(--fg-muted)' }}>
                                                     {audit.latency_ms}ms
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">
+                                                <div className="text-[10px] font-bold uppercase tracking-tighter" style={{ color: 'var(--fg-muted)' }}>
                                                     {audit.model_name}
                                                 </div>
                                             </td>
@@ -150,59 +163,59 @@ export const AuditTab = ({ audits, auditLogs, refreshAudits }: Props) => {
             ) : (
                 <>
                     {/* Operational Registry Table */}
-                    <div className="bg-white dark:bg-gray-900 rounded-3xl border dark:border-gray-800 shadow-sm overflow-hidden">
-                        <div className="p-6 border-b dark:border-gray-800 flex justify-between items-center bg-gray-50/50 dark:bg-gray-900/50">
+                    <div className="rounded-[2rem] border shadow-sm overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <div className="p-6 border-b flex justify-between items-center" style={{ backgroundColor: 'color-mix(in oklch, var(--surface-2) 30%, transparent)', borderColor: 'var(--border)' }}>
                             <div>
-                                <h2 className="text-lg font-black dark:text-white flex items-center gap-2">
-                                    <Activity className="w-5 h-5 text-indigo-500" /> {t('admin.audit.operational_logs_title') || "Operational Action Registry"}
+                                <h2 className="text-lg font-black flex items-center gap-2" style={{ color: 'var(--fg-primary)' }}>
+                                    <Activity size={20} style={{ color: '#8b5cf6' }} /> {t('admin.audit.operational_logs_title', 'Operational Action Registry')}
                                 </h2>
-                                <p className="text-xs text-gray-500 mt-1">{t('admin.audit.operational_logs_desc') || "Immutable log of operator actions and system changes"}</p>
+                                <p className="text-[11px] mt-1" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.operational_logs_desc', 'Immutable log of operator actions and system changes')}</p>
                             </div>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-gray-50/50 dark:bg-gray-800/50 text-[10px] uppercase font-black text-gray-400 tracking-widest border-b dark:border-gray-800">
-                                        <th className="px-6 py-4">{t('common.timestamp') || "Timestamp"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.operator') || "Operator"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.action') || "Action"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.resource') || "Resource"}</th>
-                                        <th className="px-6 py-4">{t('admin.audit.details') || "Details"}</th>
+                                    <tr className="text-[10px] uppercase font-black tracking-widest border-b" style={{ backgroundColor: 'color-mix(in oklch, var(--surface-2) 30%, transparent)', color: 'var(--fg-muted)', borderColor: 'var(--border)' }}>
+                                        <th className="px-6 py-4">{t('common.timestamp', 'Timestamp')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.operator', 'Operator')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.action', 'Action')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.resource', 'Resource')}</th>
+                                        <th className="px-6 py-4">{t('admin.audit.details', 'Details')}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y dark:divide-gray-800">
+                                <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
                                     {auditLogs.length === 0 ? (
                                         <tr>
-                                            <td colSpan={5} className="px-6 py-12 text-center text-gray-400 italic font-medium">{t('admin.audit.no_operational_logs') || "No operational logs found"}</td>
+                                            <td colSpan={5} className="px-6 py-12 text-center italic font-medium" style={{ color: 'var(--fg-muted)' }}>{t('admin.audit.no_operational_logs', 'No operational logs found')}</td>
                                         </tr>
                                     ) : auditLogs.map((log) => (
-                                        <tr key={log.id} className="group hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                                        <tr key={log.id} className="group transition-colors" style={{ backgroundColor: 'transparent' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'color-mix(in oklch, var(--surface-2) 30%, transparent)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
                                             <td className="px-6 py-4">
-                                                <div className="text-[10px] text-gray-400 font-mono">
+                                                <div className="text-[10px] font-mono" style={{ color: 'var(--fg-muted)' }}>
                                                     {new Date(log.timestamp).toLocaleString()}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-2">
-                                                    <div className="w-6 h-6 rounded-full bg-indigo-500/10 flex items-center justify-center text-[10px] font-black text-indigo-500">
+                                                    <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black" style={{ backgroundColor: 'color-mix(in oklch, #8b5cf6 20%, transparent)', color: '#8b5cf6' }}>
                                                         {log.user?.username?.substring(0, 2).toUpperCase() || "SYS"}
                                                     </div>
-                                                    <span className="text-xs font-bold dark:text-white">{log.user?.username || "System"}</span>
+                                                    <span className="text-[12px] font-bold" style={{ color: 'var(--fg-primary)' }}>{log.user?.username || "System"}</span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <span className="text-[10px] font-black uppercase text-indigo-500 tracking-widest leading-none">
+                                                <span className="text-[10px] font-black uppercase tracking-widest leading-none" style={{ color: '#8b5cf6' }}>
                                                     {log.action}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <div className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                                                <div className="text-[12px] font-bold" style={{ color: 'var(--fg-muted)' }}>
                                                     {log.resource}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <p className="text-xs text-gray-600 dark:text-gray-400 max-w-sm truncate" title={log.details}>
+                                                <p className="text-[12px] max-w-sm truncate" title={log.details} style={{ color: 'var(--fg-primary)' }}>
                                                     {log.details}
                                                 </p>
                                             </td>

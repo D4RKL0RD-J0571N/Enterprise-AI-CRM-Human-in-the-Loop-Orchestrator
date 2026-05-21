@@ -1,6 +1,18 @@
 import { useState } from "react";
-import { X, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 interface SimulateWebhookModalProps {
     isOpen: boolean;
@@ -13,8 +25,6 @@ export default function SimulateWebhookModal({ isOpen, onClose, onSimulate }: Si
     const [phone, setPhone] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
-
-    if (!isOpen) return null;
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -29,61 +39,61 @@ export default function SimulateWebhookModal({ isOpen, onClose, onSimulate }: Si
     }
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-200">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-96 shadow-2xl relative animate-in fade-in zoom-in duration-200 border dark:border-gray-700">
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                >
-                    <X className="w-5 h-5" />
-                </button>
+        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent className="sm:max-w-[425px] border-border bg-background shadow-2xl">
+                <DialogHeader>
+                    <DialogTitle className="text-xl font-bold tracking-tight">
+                        {t('simulate.title')}
+                    </DialogTitle>
+                    <DialogDescription className="text-muted-foreground">
+                        {t('simulate.desc')}
+                    </DialogDescription>
+                </DialogHeader>
 
-                <h2 className="text-xl font-bold mb-4 dark:text-white">{t('simulate.title')}</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                    {t('simulate.desc')}
-                </p>
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <form onSubmit={handleSubmit} className="space-y-6 py-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="phone" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                             {t('simulate.field_name')}
-                        </label>
-                        <input
-                            type="text"
+                        </Label>
+                        <Input
+                            id="phone"
                             value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPhone(e.target.value)}
                             placeholder={t('simulate.placeholder_phone')}
-                            className="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="bg-muted/30 border-border focus:ring-1 focus:ring-primary"
                             autoFocus
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <div className="space-y-2">
+                        <Label htmlFor="message" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                             {t('simulate.field_msg')}
-                        </label>
-                        <textarea
+                        </Label>
+                        <Textarea
+                            id="message"
                             value={message}
-                            onChange={(e) => setMessage(e.target.value)}
+                            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setMessage(e.target.value)}
                             placeholder={t('simulate.placeholder_msg')}
-                            className="w-full border rounded px-3 py-2 h-24 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="min-h-[120px] bg-muted/30 border-border focus:ring-1 focus:ring-primary resize-none"
                         />
+
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full text-white font-medium py-2 rounded flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-lg"
-                        style={{ backgroundColor: "var(--brand-primary)", boxShadow: "0 4px 6px -1px var(--brand-primary-muted)" }}
-                    >
-                        {loading ? t('simulate.sending') : (
-                            <>
-                                <Send className="w-4 h-4" /> {t('simulate.send')}
-                            </>
-                        )}
-                    </button>
+                    <DialogFooter>
+                        <Button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full h-11 font-bold shadow-lg shadow-primary/20"
+                        >
+                            {loading ? t('simulate.sending') : (
+                                <>
+                                    <Send className="w-4 h-4 mr-2" /> {t('simulate.send')}
+                                </>
+                            )}
+                        </Button>
+                    </DialogFooter>
                 </form>
-            </div>
-        </div>
+            </DialogContent>
+        </Dialog>
     );
 }

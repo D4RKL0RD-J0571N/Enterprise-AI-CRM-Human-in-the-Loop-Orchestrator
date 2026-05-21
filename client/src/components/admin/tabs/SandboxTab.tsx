@@ -68,51 +68,61 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300 h-full flex flex-col">
             {/* Mode Selector */}
-            <div className="flex gap-2 p-1 bg-gray-100 dark:bg-gray-900 rounded-2xl border dark:border-gray-800 w-fit">
+            <div className="flex gap-2 p-1 rounded-xl border w-fit" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                 <button
                     onClick={() => setMode("ai")}
-                    className={`px-6 py-2 rounded-xl transition-all font-bold text-sm flex items-center gap-2 ${mode === "ai" ? "bg-white dark:bg-gray-800 shadow-md text-blue-600" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+                    className="px-6 py-2 rounded-lg transition-all font-bold text-[13px] flex items-center gap-2 outline-none"
+                    style={{ 
+                        backgroundColor: mode === "ai" ? 'var(--surface)' : 'transparent',
+                        color: mode === "ai" ? 'var(--accent)' : 'var(--fg-muted)',
+                        boxShadow: mode === "ai" ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : 'none'
+                    }}
                 >
-                    <Bot className="w-4 h-4" />
-                    {t('simulate.ai_mode')}
+                    <Bot size={16} />
+                    {t('simulate.ai_mode', 'AI Agent Sandbox')}
                 </button>
                 <button
                     onClick={() => setMode("whatsapp")}
-                    className={`px-6 py-2 rounded-xl transition-all font-bold text-sm flex items-center gap-2 ${mode === "whatsapp" ? "bg-white dark:bg-gray-800 shadow-md text-green-600" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+                    className="px-6 py-2 rounded-lg transition-all font-bold text-[13px] flex items-center gap-2 outline-none"
+                    style={{ 
+                        backgroundColor: mode === "whatsapp" ? 'var(--surface)' : 'transparent',
+                        color: mode === "whatsapp" ? 'var(--emerald)' : 'var(--fg-muted)',
+                        boxShadow: mode === "whatsapp" ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : 'none'
+                    }}
                 >
-                    <MessageSquare className="w-4 h-4" />
-                    {t('simulate.whatsapp_mode')}
+                    <MessageSquare size={16} />
+                    {t('simulate.whatsapp_mode', 'WhatsApp Simulator')}
                 </button>
             </div>
 
             {mode === "ai" ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 flex-1">
                     {/* AI Sandbox Input */}
-                    <div className="md:col-span-2 space-y-6 bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-md flex flex-col">
-                        <h2 className="text-lg font-bold dark:text-white border-b dark:border-gray-800 pb-3 flex items-center gap-2">
-                            <Send className="w-5 h-5 text-blue-500" /> {t('admin.sections.sandbox_header')}
+                    <div className="md:col-span-2 space-y-6 p-8 rounded-[2rem] border shadow-md flex flex-col" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <h2 className="text-lg font-bold border-b pb-3 flex items-center gap-2" style={{ color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
+                            <Send size={20} style={{ color: 'var(--accent)' }} /> {t('admin.sections.sandbox_header', 'Test Interface')}
                         </h2>
-                        <p className="text-sm text-gray-500">{t('admin.fields.sandbox_help')}</p>
+                        <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.sandbox_help', 'Test AI responses internally before deploying.')}</p>
 
                         <div className="flex-1 flex flex-col gap-4">
-                            <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950 rounded-2xl p-6 space-y-4 border dark:border-gray-800">
+                            <div className="flex-1 overflow-y-auto rounded-xl p-6 space-y-4 border" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                                 {testResult ? (
                                     <>
                                         <div className="flex justify-start">
-                                            <div className="bg-white dark:bg-gray-800 p-4 rounded-2xl rounded-bl-none shadow-sm text-sm dark:text-gray-200 border dark:border-gray-700 max-w-[80%]">
+                                            <div className="p-4 rounded-xl rounded-bl-none shadow-sm text-[14px] border max-w-[80%]" style={{ backgroundColor: 'var(--surface)', color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
                                                 {testQuery}
                                             </div>
                                         </div>
                                         <div className="flex justify-end">
-                                            <div className="bg-blue-600 p-4 rounded-2xl rounded-br-none shadow-lg text-sm text-white max-w-[80%]">
+                                            <div className="p-4 rounded-xl rounded-br-none shadow-lg text-[14px] max-w-[80%]" style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-base)' }}>
                                                 {testResult.content}
                                             </div>
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-50 space-y-4">
-                                        <Send className="w-12 h-12" />
-                                        <p className="text-sm italic font-medium">{t('admin.fields.sandbox_empty')}</p>
+                                    <div className="h-full flex flex-col items-center justify-center opacity-50 space-y-4" style={{ color: 'var(--fg-muted)' }}>
+                                        <Send size={48} />
+                                        <p className="text-[13px] italic font-medium">{t('admin.fields.sandbox_empty', 'Send a message to see the AI response')}</p>
                                     </div>
                                 )}
                             </div>
@@ -123,15 +133,19 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
                                     value={testQuery}
                                     onChange={(e) => setTestQuery(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && runTest()}
-                                    className="flex-1 bg-gray-100 dark:bg-gray-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-                                    placeholder={t('admin.fields.test_query_placeholder')}
+                                    className="flex-1 p-4 rounded-xl border outline-none transition-all"
+                                    style={{ backgroundColor: 'var(--bg-base)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                                    onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                                    onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                                    placeholder={t('admin.fields.test_query_placeholder', 'Type message...')}
                                 />
                                 <button
                                     onClick={runTest}
                                     disabled={isTesting}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white px-8 rounded-2xl font-black shadow-lg shadow-blue-500/20 transition-all active:scale-95 disabled:opacity-50"
+                                    className="px-8 rounded-xl font-black shadow-lg transition-all active:scale-95 disabled:opacity-50 outline-none border-none"
+                                    style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-base)' }}
                                 >
-                                    {isTesting ? "..." : t('admin.fields.run_test')}
+                                    {isTesting ? "..." : t('admin.fields.run_test', 'Send')}
                                 </button>
                             </div>
                         </div>
@@ -139,47 +153,47 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
 
                     {/* AI Internal Logic */}
                     <div className="md:col-span-1 space-y-6">
-                        <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-md">
-                            <h2 className="text-sm font-black dark:text-white uppercase tracking-tighter mb-6 flex items-center gap-2">
-                                <Brain className="w-4 h-4 text-purple-500" /> {t('admin.sections.ai_internal_logic')}
+                        <div className="p-8 rounded-[2rem] border shadow-md" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                            <h2 className="text-[11px] font-black uppercase tracking-tighter mb-6 flex items-center gap-2" style={{ color: 'var(--fg-primary)' }}>
+                                <Brain size={16} style={{ color: 'var(--accent)' }} /> {t('admin.sections.ai_internal_logic', 'Internal Logic')}
                             </h2>
 
                             {testResult?.metadata ? (
                                 <div className="space-y-6 animate-in fade-in duration-500">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('admin.fields.confidence_score')}</label>
+                                        <label className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.confidence_score', 'Confidence Score')}</label>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-3xl font-black text-blue-600">{testResult.confidence}%</span>
+                                            <span className="text-3xl font-black" style={{ color: 'var(--accent)' }}>{testResult.confidence}%</span>
                                             {testResult.confidence >= 85 ? (
-                                                <CheckCircle className="w-5 h-5 text-emerald-500" />
+                                                <CheckCircle size={20} style={{ color: 'var(--emerald)' }} />
                                             ) : (
-                                                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                                                <AlertTriangle size={20} style={{ color: 'var(--amber)' }} />
                                             )}
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('admin.fields.detected_intent')}</label>
-                                        <div className={`p-3 rounded-xl border ${testResult.metadata.intent === 'Violation' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-blue-50 dark:bg-gray-800 border-blue-100 dark:border-gray-700'}`}>
-                                            <span className={`text-sm font-bold ${testResult.metadata.intent === 'Violation' ? 'text-red-700 dark:text-red-400' : 'text-blue-700 dark:text-blue-400'}`}>
+                                        <label className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.detected_intent', 'Detected Intent')}</label>
+                                        <div className="p-3 rounded-xl border" style={{ backgroundColor: testResult.metadata.intent === 'Violation' ? 'color-mix(in oklch, var(--destructive) 10%, transparent)' : 'var(--surface-2)', borderColor: testResult.metadata.intent === 'Violation' ? 'color-mix(in oklch, var(--destructive) 20%, transparent)' : 'var(--border)' }}>
+                                            <span className="text-[14px] font-bold" style={{ color: testResult.metadata.intent === 'Violation' ? 'var(--destructive)' : 'var(--accent)' }}>
                                                 {testResult.metadata.intent}
                                             </span>
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('admin.fields.reasoning_path')}</label>
-                                        <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border dark:border-gray-700">
-                                            <p className="text-xs text-gray-500 italic leading-relaxed">"{testResult.metadata.reasoning}"</p>
+                                        <label className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.reasoning_path', 'Reasoning')}</label>
+                                        <div className="p-4 rounded-xl border" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                                            <p className="text-[12px] italic leading-relaxed" style={{ color: 'var(--fg-muted)' }}>"{testResult.metadata.reasoning}"</p>
                                         </div>
                                     </div>
 
                                     {testResult.metadata.triggered_keywords?.length > 0 && (
                                         <div className="space-y-2 animate-pulse">
-                                            <label className="text-[10px] font-black text-red-500 uppercase tracking-widest">{t('admin.fields.forbidden_words_detected')}</label>
+                                            <label className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--destructive)' }}>{t('admin.fields.forbidden_words_detected', 'Forbidden Words')}</label>
                                             <div className="flex flex-wrap gap-1">
                                                 {testResult.metadata.triggered_keywords.map((kw: string, i: number) => (
-                                                    <span key={i} className="text-[10px] bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-lg font-bold border border-red-200 dark:border-red-800 uppercase">
+                                                    <span key={i} className="text-[10px] px-2 py-0.5 rounded-lg font-bold border uppercase" style={{ backgroundColor: 'color-mix(in oklch, var(--destructive) 10%, transparent)', color: 'var(--destructive)', borderColor: 'color-mix(in oklch, var(--destructive) 20%, transparent)' }}>
                                                         {kw}
                                                     </span>
                                                 ))}
@@ -188,42 +202,46 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
                                     )}
                                 </div>
                             ) : (
-                                <div className="h-[200px] flex items-center justify-center text-gray-400 italic text-sm text-center">
-                                    {t('admin.fields.sandbox_metadata_empty')}
+                                <div className="h-[200px] flex items-center justify-center italic text-[13px] text-center" style={{ color: 'var(--fg-muted)' }}>
+                                    {t('admin.fields.sandbox_metadata_empty', 'Run a test to see logic')}
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
             ) : (
-                <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-md flex-1 flex flex-col">
-                    <h2 className="text-lg font-bold dark:text-white border-b dark:border-gray-800 pb-3 flex items-center gap-2 mb-6">
-                        <MessageSquare className="w-5 h-5 text-green-500" /> {t('simulate.whatsapp_mode')}
+                <div className="p-8 rounded-[2rem] border shadow-md flex-1 flex flex-col" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <h2 className="text-lg font-bold border-b pb-3 flex items-center gap-2 mb-6" style={{ color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
+                        <MessageSquare size={20} style={{ color: 'var(--emerald)' }} /> {t('simulate.whatsapp_mode', 'WhatsApp Simulator')}
                     </h2>
-                    <p className="text-sm text-gray-500 mb-6">{t('simulate.whatsapp_help')}</p>
+                    <p className="text-[13px] mb-6" style={{ color: 'var(--fg-muted)' }}>{t('simulate.whatsapp_help', 'Test the end-to-end WhatsApp webhook logic.')}</p>
 
-                    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950 rounded-2xl p-6 space-y-4 border dark:border-gray-800 mb-6">
+                    <div className="flex-1 overflow-y-auto rounded-xl p-6 space-y-4 border mb-6" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                         {simHistory.length > 0 ? (
                             simHistory.map((msg, i) => {
                                 const isUser = msg.from === "user";
                                 const isSystem = msg.from === "system";
                                 return (
                                     <div key={i} className={`flex ${isUser ? "justify-start" : "justify-end"}`}>
-                                        <div className={`p-4 rounded-2xl shadow-sm text-sm max-w-[80%] ${isUser
-                                            ? "bg-white dark:bg-gray-800 dark:text-gray-200 border dark:border-gray-700 rounded-bl-none"
-                                            : isSystem
-                                                ? "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200 border border-red-200 dark:border-red-800"
-                                                : "bg-green-600 text-white rounded-br-none"
-                                            }`}>
+                                        <div className={`p-4 rounded-xl shadow-sm text-[14px] max-w-[80%] border ${isUser
+                                            ? "rounded-bl-none"
+                                            : "rounded-br-none"
+                                            }`}
+                                            style={{ 
+                                                backgroundColor: isUser ? 'var(--surface)' : isSystem ? 'color-mix(in oklch, var(--destructive) 10%, transparent)' : 'var(--emerald)',
+                                                color: isUser ? 'var(--fg-primary)' : isSystem ? 'var(--destructive)' : '#fff',
+                                                borderColor: isUser ? 'var(--border)' : isSystem ? 'color-mix(in oklch, var(--destructive) 20%, transparent)' : 'transparent'
+                                            }}
+                                            >
                                             {msg.text}
                                         </div>
                                     </div>
                                 );
                             })
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-50 space-y-4">
-                                <MessageSquare className="w-12 h-12" />
-                                <p className="text-sm italic font-medium">{t('simulate.no_simulations')}</p>
+                            <div className="h-full flex flex-col items-center justify-center opacity-50 space-y-4" style={{ color: 'var(--fg-muted)' }}>
+                                <MessageSquare size={48} />
+                                <p className="text-[13px] italic font-medium">{t('simulate.no_simulations', 'No messages yet')}</p>
                             </div>
                         )}
                     </div>
@@ -233,8 +251,11 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
                             type="text"
                             value={simPhone}
                             onChange={(e) => setSimPhone(e.target.value)}
-                            className="w-full bg-gray-100 dark:bg-gray-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-green-500 dark:text-white"
-                            placeholder={t('simulate.client_phone_placeholder')}
+                            className="w-full p-4 rounded-xl border outline-none transition-all"
+                            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                            onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--emerald)'}
+                            onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                            placeholder={t('simulate.client_phone_placeholder', '+1234567890')}
                         />
                         <div className="flex gap-4">
                             <input
@@ -242,15 +263,19 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
                                 value={simMessage}
                                 onChange={(e) => setSimMessage(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleWhatsAppSimulation()}
-                                className="flex-1 bg-gray-100 dark:bg-gray-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-green-500 dark:text-white"
-                                placeholder={t('simulate.message_placeholder')}
+                                className="flex-1 p-4 rounded-xl border outline-none transition-all"
+                                style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                                onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--emerald)'}
+                                onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                                placeholder={t('simulate.message_placeholder', 'Type message...')}
                             />
                             <button
                                 onClick={handleWhatsAppSimulation}
                                 disabled={simLoading}
-                                className="bg-green-600 hover:bg-green-700 text-white px-8 rounded-2xl font-black shadow-lg shadow-green-500/20 transition-all active:scale-95 disabled:opacity-50"
+                                className="px-8 rounded-xl font-black shadow-lg transition-all active:scale-95 disabled:opacity-50 outline-none border-none text-white hover:brightness-110"
+                                style={{ backgroundColor: 'var(--emerald)' }}
                             >
-                                {simLoading ? "..." : t('simulate.send')}
+                                {simLoading ? "..." : t('simulate.send', 'Send')}
                             </button>
                         </div>
                     </div>
@@ -260,10 +285,10 @@ export const SandboxTab = ({ testQuery, setTestQuery, testResult, isTesting, run
     );
 };
 
-// Help Brain icon workaround for SandboxTab
-const Brain = ({ className }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z" /><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z" /></svg>
+const Brain = ({ className, size, style }: { className?: string, size?: number, style?: React.CSSProperties }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/></svg>
 );
-const AlertTriangle = ({ className }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+
+const AlertTriangle = ({ className, size, style }: { className?: string, size?: number, style?: React.CSSProperties }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
 );

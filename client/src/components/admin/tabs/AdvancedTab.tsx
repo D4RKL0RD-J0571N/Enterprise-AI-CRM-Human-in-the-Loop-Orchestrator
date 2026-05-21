@@ -96,51 +96,57 @@ export const AdvancedTab = ({ config, setConfig }: Props) => {
     return (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {/* Grounding Section */}
-            <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-sm space-y-6">
-                <h2 className="text-lg font-bold dark:text-white border-b dark:border-gray-800 pb-3 flex items-center gap-2">
-                    <Brain className="w-5 h-5 text-emerald-500" /> {t('admin.sections.grounding_identity')}
+            <div className="p-8 rounded-[2rem] border shadow-sm space-y-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <h2 className="text-lg font-bold pb-3 flex items-center gap-2 border-b" style={{ color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
+                    <Brain size={20} style={{ color: 'var(--accent)' }} /> {t('admin.sections.grounding_identity', 'Grounding & Identity')}
                 </h2>
                 <div className="space-y-4">
                     <div className="space-y-2 relative">
                         <div className="flex justify-between items-center">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('admin.fields.grounding_instructions')}</label>
-                            <span className="text-[10px] font-bold text-emerald-500">{(config.grounding_template?.length || 0)} chars</span>
+                            <label className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.grounding_instructions', 'Grounding Instructions')}</label>
+                            <span className="text-[10px] font-bold" style={{ color: 'var(--accent)' }}>{(config.grounding_template?.length || 0)} chars</span>
                         </div>
                         <textarea
                             value={config.grounding_template || ""}
                             onChange={(e) => setConfig({ ...config, grounding_template: e.target.value })}
-                            className="w-full bg-gray-50 dark:bg-gray-800 p-6 rounded-3xl border-none focus:ring-2 focus:ring-emerald-500 dark:text-white outline-none h-64 resize-none font-mono text-sm leading-relaxed shadow-inner"
-                            placeholder={t('admin.fields.grounding_placeholder')}
+                            className="w-full p-6 rounded-xl border outline-none h-64 resize-none font-mono text-[13px] leading-relaxed shadow-inner transition-all"
+                            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                            onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                            onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                            placeholder={t('admin.fields.grounding_placeholder', 'Instructions to ground the AI...')}
                         />
                     </div>
                 </div>
 
-                <div className="p-4 bg-emerald-50 dark:bg-emerald-900/10 rounded-2xl border border-emerald-100 dark:border-emerald-900/30">
-                    <h4 className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase mb-2">{t('admin.fields.fallback_error_title')}</h4>
+                <div className="p-4 rounded-2xl border" style={{ backgroundColor: 'color-mix(in oklch, var(--surface-2) 50%, transparent)', borderColor: 'var(--border)' }}>
+                    <h4 className="text-[11px] font-bold uppercase mb-2" style={{ color: 'var(--accent)' }}>{t('admin.fields.fallback_error_title', 'Fallback Message')}</h4>
                     <input
                         type="text"
                         value={config.fallback_message}
                         onChange={(e) => setConfig({ ...config, fallback_message: e.target.value })}
-                        className="w-full bg-white dark:bg-gray-900/50 p-3 rounded-xl border dark:border-gray-700 dark:text-white text-sm"
-                        placeholder={t('admin.fields.fallback_error_placeholder')}
+                        className="w-full p-3 rounded-xl border outline-none text-[13px] transition-all"
+                        style={{ backgroundColor: 'var(--bg-base)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                        onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                        onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                        placeholder={t('admin.fields.fallback_error_placeholder', 'Fallback error...')}
                     />
                 </div>
             </div>
 
             <div className="space-y-8">
                 {/* Global Smart Templates */}
-                <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-sm space-y-6">
-                    <h2 className="text-lg font-bold dark:text-white border-b dark:border-gray-800 pb-3 flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-amber-500" /> {t('admin.sections.global_templates')}
+                <div className="p-8 rounded-[2rem] border shadow-sm space-y-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <h2 className="text-lg font-bold pb-3 flex items-center gap-2 border-b" style={{ color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
+                        <Sparkles size={20} style={{ color: 'var(--accent)' }} /> {t('admin.sections.global_templates', 'Global Smart Templates')}
                     </h2>
-                    <p className="text-xs text-gray-500">{t('admin.fields.global_templates_desc')}</p>
+                    <p className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.global_templates_desc', 'Global quick replies...')}</p>
 
                     <div className="flex flex-wrap gap-2">
                         {(config.suggestions_json || []).map((sug, i) => (
-                            <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-full border border-amber-200 dark:border-amber-900/50 group">
+                            <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-full border group" style={{ backgroundColor: 'var(--surface-2)', color: 'var(--accent)', borderColor: 'var(--border)' }}>
                                 {sug}
-                                <button onClick={() => removeGlobalSug(sug)} className="hover:text-amber-500 transition-colors">
-                                    <X className="w-3 h-3" />
+                                <button onClick={() => removeGlobalSug(sug)} className="transition-colors" style={{ color: 'var(--fg-muted)' }} onMouseOver={e => e.currentTarget.style.color = 'var(--destructive)'} onMouseOut={e => e.currentTarget.style.color = 'var(--fg-muted)'}>
+                                    <X size={12} />
                                 </button>
                             </span>
                         ))}
@@ -152,55 +158,60 @@ export const AdvancedTab = ({ config, setConfig }: Props) => {
                             value={newGlobalSug}
                             onChange={(e) => setNewGlobalSug(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && addGlobalSug()}
-                            placeholder={t('admin.fields.global_template_placeholder')}
-                            className="flex-1 bg-gray-50 dark:bg-gray-800 p-3 rounded-xl border-none focus:ring-2 focus:ring-amber-500 dark:text-white text-sm"
+                            placeholder={t('admin.fields.global_template_placeholder', 'Add new template...')}
+                            className="flex-1 p-3 rounded-xl border outline-none text-[13px] transition-all"
+                            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                            onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                            onBlur={e => e.currentTarget.style.boxShadow = 'none'}
                         />
-                        <button onClick={addGlobalSug} className="p-3 bg-amber-500 text-white rounded-xl hover:bg-amber-600 transition-all">
-                            <Plus className="w-5 h-5" />
+                        <button onClick={addGlobalSug} className="p-3 rounded-xl transition-all border-none outline-none" style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-base)' }}>
+                            <Plus size={20} />
                         </button>
                     </div>
                 </div>
 
                 {/* System & Localization */}
-                <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-sm space-y-6">
-                    <h2 className="text-lg font-bold dark:text-white border-b dark:border-gray-800 pb-3 flex items-center gap-2">
-                        <Globe className="w-5 h-5 text-indigo-500" /> {t('admin.sections.system_localization')}
+                <div className="p-8 rounded-[2rem] border shadow-sm space-y-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <h2 className="text-lg font-bold pb-3 flex items-center gap-2 border-b" style={{ color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
+                        <Globe size={20} style={{ color: 'var(--accent)' }} /> {t('admin.sections.system_localization', 'System Configuration')}
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-xs font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                                <Plus className="w-3 h-3" /> {t('admin.fields.model_engine')}
+                            <label className="text-[11px] font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: 'var(--fg-muted)' }}>
+                                <Plus size={12} /> {t('admin.fields.model_engine', 'Model Engine')}
                             </label>
                             <div className="relative">
                                 <select
                                     value={config.preferred_model || "gpt-4-turbo"}
                                     onChange={(e) => setConfig({ ...config, preferred_model: e.target.value })}
-                                    className="w-full bg-gray-50 dark:bg-gray-800 p-3.5 rounded-xl border-none focus:ring-2 focus:ring-indigo-500 dark:text-white text-sm appearance-none"
+                                    className="w-full p-3.5 rounded-xl border outline-none text-[13px] appearance-none transition-all"
+                                    style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                                    onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                                    onBlur={e => e.currentTarget.style.boxShadow = 'none'}
                                 >
-                                    <option value="gpt-4-turbo">{t('admin.models.gpt_4_turbo')}</option>
-                                    <option value="lm-studio">{t('admin.models.lm_studio')}</option>
+                                    <option value="gpt-4-turbo">{t('admin.models.gpt_4_turbo', 'GPT-4 Turbo')}</option>
+                                    <option value="lm-studio">{t('admin.models.lm_studio', 'LM Studio (Local)')}</option>
                                     {availableModels.map(m => (
                                         <option key={m} value={m}>{m}</option>
                                     ))}
                                 </select>
-                                <button onClick={fetchModels} className="absolute right-3 top-1/2 -translate-y-1/2">
-                                    <RefreshCw className={`w-4 h-4 text-indigo-500 ${isLoadingModels ? 'animate-spin' : ''}`} />
+                                <button onClick={fetchModels} className="absolute right-3 top-1/2 -translate-y-1/2 outline-none">
+                                    <RefreshCw size={16} className={isLoadingModels ? 'animate-spin' : ''} style={{ color: 'var(--accent)' }} />
                                 </button>
                             </div>
                         </div>
 
                         <div className="space-y-2">
                             <div className="flex justify-between items-center">
-                                <label className="text-xs font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                                    <Clock className="w-3 h-3" /> {t('admin.fields.timezone')}
+                                <label className="text-[11px] font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: 'var(--fg-muted)' }}>
+                                    <Clock size={12} /> {t('admin.fields.timezone', 'Timezone')}
                                 </label>
                                 <button
                                     onClick={async (e) => {
                                         const btn = e.currentTarget;
                                         btn.classList.add('animate-pulse');
                                         try {
-                                            // 1. Try Internet First
                                             const res = await fetch("http://worldtimeapi.org/api/ip");
                                             if (res.ok) {
                                                 const data = await res.json();
@@ -209,26 +220,27 @@ export const AdvancedTab = ({ config, setConfig }: Props) => {
                                                     return;
                                                 }
                                             }
-                                        } catch (e) {
-                                            console.warn("Internet timezone fetch failed, falling back to system.", e);
-                                        } finally {
+                                        } catch (e) {} finally {
                                             btn.classList.remove('animate-pulse');
                                         }
-                                        // 2. Fallback to System
                                         const systemTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
                                         setConfig({ ...config, timezone: systemTz });
                                     }}
-                                    className="px-2 py-1 bg-indigo-50 dark:bg-indigo-900/20 text-[9px] font-black text-indigo-500 uppercase rounded-lg hover:bg-indigo-100 transition-all flex items-center gap-1 border border-indigo-200/50"
+                                    className="px-2 py-1 text-[9px] font-black uppercase rounded-lg transition-all flex items-center gap-1 border outline-none"
+                                    style={{ backgroundColor: 'var(--surface-2)', color: 'var(--accent)', borderColor: 'var(--border)' }}
                                 >
-                                    <Globe className="w-2.5 h-2.5" /> {t('admin.fields.sync_auto')}
+                                    <Globe size={10} /> {t('admin.fields.sync_auto', 'Auto')}
                                 </button>
                             </div>
                             <select
                                 value={config.timezone || ""}
                                 onChange={(e) => setConfig({ ...config, timezone: e.target.value })}
-                                className="w-full bg-gray-50 dark:bg-gray-800 p-3.5 rounded-xl border-none focus:ring-2 focus:ring-indigo-500 dark:text-white text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                className="w-full p-3.5 rounded-xl border outline-none text-[13px] cursor-pointer transition-all"
+                                style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                                onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                                onBlur={e => e.currentTarget.style.boxShadow = 'none'}
                             >
-                                <option value="" disabled>{t('admin.fields.timezone_placeholder')}</option>
+                                <option value="" disabled>{t('admin.fields.timezone_placeholder', 'Select timezone...')}</option>
                                 {availableTimezones.length > 0 ? (
                                     availableTimezones.map(tz => (
                                         <option key={tz} value={tz}>{tz}</option>
@@ -237,42 +249,45 @@ export const AdvancedTab = ({ config, setConfig }: Props) => {
                                     <option value={config.timezone}>{config.timezone || "Detectando..."}</option>
                                 )}
                             </select>
-                            <p className="text-[9px] text-gray-500 italic px-1">{t('admin.fields.timezone_hint')}</p>
+                            <p className="text-[9px] italic px-1" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.timezone_hint', 'Used for AI appointment reasoning.')}</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Intent Mapping (Span Full Width) */}
-            <div className="xl:col-span-2 bg-white dark:bg-gray-900 p-8 rounded-3xl border dark:border-gray-800 shadow-sm space-y-6">
-                <h2 className="text-lg font-bold dark:text-white border-b dark:border-gray-800 pb-3 flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-orange-500" /> {t('admin.sections.high_confidence_mapping')}
+            <div className="xl:col-span-2 p-8 rounded-[2rem] border shadow-sm space-y-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <h2 className="text-lg font-bold pb-3 flex items-center gap-2 border-b" style={{ color: 'var(--fg-primary)', borderColor: 'var(--border)' }}>
+                    <Shield size={20} style={{ color: 'var(--accent)' }} /> {t('admin.sections.high_confidence_mapping', 'Intent Mappings')}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {(config.intent_rules || []).map((rule, i) => (
-                        <div key={i} className="p-5 bg-gray-50 dark:bg-gray-800 rounded-3xl border dark:border-gray-700 relative group transition-all hover:shadow-md">
+                        <div key={i} className="p-5 rounded-xl border relative group transition-all" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                             <button
                                 onClick={() => {
                                     const updated = (config.intent_rules || []).filter((_, idx) => idx !== i);
                                     setConfig({ ...config, intent_rules: updated });
                                 }}
-                                className="absolute top-4 right-4 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                                className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-all outline-none"
+                                style={{ color: 'var(--fg-muted)' }}
+                                onMouseOver={e => e.currentTarget.style.color = 'var(--destructive)'}
+                                onMouseOut={e => e.currentTarget.style.color = 'var(--fg-muted)'}
                             >
-                                <X className="w-4 h-4" />
+                                <X size={16} />
                             </button>
-                            <span className="text-[10px] font-black text-orange-600 dark:text-orange-400 uppercase tracking-widest block mb-2">{rule.intent}</span>
+                            <span className="text-[10px] font-black uppercase tracking-widest block mb-2" style={{ color: 'var(--accent)' }}>{rule.intent}</span>
                             <div className="flex flex-wrap gap-1.5 mb-3">
                                 {rule.keywords.map((kw, ki) => (
-                                    <span key={ki} className="text-[9px] font-bold bg-white dark:bg-gray-700 px-2 py-1 rounded-lg border dark:border-gray-600 dark:text-gray-300 shadow-sm">{kw}</span>
+                                    <span key={ki} className="text-[9px] font-bold px-2 py-1 rounded-lg border shadow-sm" style={{ backgroundColor: 'var(--bg-base)', borderColor: 'var(--border)', color: 'var(--fg-muted)' }}>{kw}</span>
                                 ))}
                             </div>
                             {rule.suggestions && rule.suggestions.length > 0 && (
-                                <div className="pt-2 border-t dark:border-gray-700">
-                                    <p className="text-[8px] font-black text-gray-400 uppercase mb-1">{t('admin.fields.reply_templates')}</p>
+                                <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+                                    <p className="text-[9px] font-black uppercase mb-1" style={{ color: 'var(--fg-muted)' }}>{t('admin.fields.reply_templates', 'Reply Templates')}</p>
                                     <div className="flex flex-wrap gap-1">
                                         {rule.suggestions.map((s, si) => (
-                                            <span key={si} className="text-[9px] text-indigo-500 dark:text-indigo-400 italic">"{s}"{si < rule.suggestions!.length - 1 ? "," : ""}</span>
+                                            <span key={si} className="text-[10px] italic" style={{ color: 'var(--accent)' }}>"{s}"{si < rule.suggestions!.length - 1 ? "," : ""}</span>
                                         ))}
                                     </div>
                                 </div>
@@ -281,20 +296,26 @@ export const AdvancedTab = ({ config, setConfig }: Props) => {
                     ))}
 
                     {/* Add New Intent Card */}
-                    <div className="p-6 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-3xl flex flex-col gap-3 justify-center">
+                    <div className="p-6 border-2 border-dashed rounded-xl flex flex-col gap-3 justify-center" style={{ borderColor: 'var(--border)' }}>
                         <input
                             type="text"
                             value={newIntent.intent}
                             onChange={(e) => setNewIntent({ ...newIntent, intent: e.target.value })}
-                            className="w-full bg-gray-50 dark:bg-gray-800 p-2.5 rounded-xl border-none text-xs dark:text-white"
-                            placeholder={t('admin.fields.intent_label_placeholder')}
+                            className="w-full p-2.5 rounded-xl border outline-none text-[12px] transition-all"
+                            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                            onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                            onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                            placeholder={t('admin.fields.intent_label_placeholder', 'Intent label...')}
                         />
                         <input
                             type="text"
                             value={newIntent.keywords}
                             onChange={(e) => setNewIntent({ ...newIntent, keywords: e.target.value })}
-                            className="w-full bg-gray-50 dark:bg-gray-800 p-2.5 rounded-xl border-none text-xs dark:text-white"
-                            placeholder={t('admin.fields.keywords_placeholder')}
+                            className="w-full p-2.5 rounded-xl border outline-none text-[12px] transition-all"
+                            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--fg-primary)' }}
+                            onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'}
+                            onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                            placeholder={t('admin.fields.keywords_placeholder', 'Keywords...')}
                         />
                         <button
                             onClick={() => {
@@ -305,9 +326,10 @@ export const AdvancedTab = ({ config, setConfig }: Props) => {
                                     setNewIntent({ keywords: "", intent: "", suggestions: "" });
                                 }
                             }}
-                            className="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl text-xs transition-all active:scale-95"
+                            className="w-full py-2.5 font-bold rounded-xl text-[12px] transition-all active:scale-95 border-none outline-none"
+                            style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-base)' }}
                         >
-                            {t('admin.actions.create_mapping')}
+                            {t('admin.actions.create_mapping', 'Create Mapping')}
                         </button>
                     </div>
                 </div>

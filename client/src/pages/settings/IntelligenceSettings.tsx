@@ -1,60 +1,46 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from 'react-i18next';
+import { useOutletContext } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { API_ENDPOINTS } from "../../lib/api";
 import { BehaviorTab, AdvancedTab, DatasetsTab, SandboxTab } from "../../components/admin/tabs";
-import { Save, CheckCircle, Brain, Database, TestTube2, Zap } from "lucide-react";
-import { SecondaryTabs } from "../../components/dashboard/SecondaryTabs";
+import { Save, CheckCircle, Loader2 } from "lucide-react";
 import type { AIConfig, AIDataset } from "../../types/admin";
+import { motion } from "framer-motion";
 
-export default function IntelligenceSettings() {
+interface SettingsContext {
+    config: AIConfig;
+    setConfig: (config: AIConfig) => void;
+    isDirty: boolean;
+    setIsDirty: (isDirty: boolean) => void;
+    fetchConfig: () => Promise<void>;
+}
+
+export default function IntelligenceSettings({ tab }: { tab: "behavior" | "advanced" | "datasets" | "sandbox" }) {
     const { t } = useTranslation();
     const { token } = useAuth();
-    const [config, setConfig] = useState<AIConfig>({} as AIConfig);
+    const { config, setConfig, setIsDirty, fetchConfig: refreshGlobalConfig } = useOutletContext<SettingsContext>();
+    
     const [datasets, setDatasets] = useState<AIDataset[]>([]);
-    const [activeTab, setActiveTab] = useState("behavior");
-
-    const TABS = [
-        { id: "behavior", label: t('admin.tabs.behavior') || "Core Behavior", icon: Brain },
-        { id: "advanced", label: t('admin.tabs.advanced') || "Advanced Logic", icon: Zap },
-        { id: "knowledge", label: t('admin.tabs.knowledge') || "Knowledge Base", icon: Database },
-        { id: "sandbox", label: t('admin.tabs.sandbox') || "AI Sandbox", icon: TestTube2 },
-    ];
-
-    // Sandbox State
-    // ... rest of logic ...
     const [testQuery, setTestQuery] = useState("");
     const [testResult, setTestResult] = useState<any>(null);
     const [isTesting, setIsTesting] = useState(false);
-
-    // Dataset State
     const [selectedDataset, setSelectedDataset] = useState<AIDataset | null>(null);
     const [newDataset, setNewDataset] = useState({ name: "", data_type: "text", content: "" });
-
-    const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">("idle");
 
     useEffect(() => {
-        const load = async () => {
-            await Promise.all([fetchConfig(), fetchDatasets()]);
-            setIsLoading(false);
-        };
-        load();
-    }, []);
-
-    const fetchConfig = async () => {
-        try {
-            const res = await fetch(API_ENDPOINTS.admin.config, { headers: { "Authorization": `Bearer ${token}` } });
-            if (res.ok) setConfig(await res.json());
-        } catch (err) { console.error(err); }
-    };
+        if (tab === "datasets") {
+            fetchDatasets();
+        }
+    }, [tab]);
 
     const fetchDatasets = async () => {
         try {
             const res = await fetch(API_ENDPOINTS.admin.datasets, { headers: { "Authorization": `Bearer ${token}` } });
             if (res.ok) setDatasets(await res.json());
-        } catch (err) { console.error(err); }
+        } catch (err) {}
     };
 
     const handleSave = async () => {
@@ -68,49 +54,57 @@ export default function IntelligenceSettings() {
             });
             if (res.ok) {
                 setSaveStatus("success");
+                setIsDirty(false);
+                await refreshGlobalConfig();
                 setTimeout(() => setSaveStatus("idle"), 3000);
             } else setSaveStatus("error");
         } catch (err) { setSaveStatus("error"); }
         setIsSaving(false);
     };
 
-    // Dataset Handlers
     const handleCreateDataset = async () => {
         try {
             const res = await fetch(API_ENDPOINTS.admin.datasets, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
                 body: JSON.stringify(newDataset)
             });
             if (res.ok) { fetchDatasets(); setNewDataset({ name: "", data_type: "text", content: "" }); }
-        } catch (err) { console.error(err); }
+        } catch (err) {}
     };
 
     const handleUpdateDataset = async () => {
         if (!selectedDataset) return;
         try {
-            const res = await fetch(API_ENDPOINTS.admin.datasetAction(selectedDataset.id), {
+            await fetch(API_ENDPOINTS.admin.datasetAction(selectedDataset.id), {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
                 body: JSON.stringify({ name: selectedDataset.name, data_type: selectedDataset.data_type, content: selectedDataset.content })
             });
-            if (res.ok) fetchDatasets();
-        } catch (err) { console.error(err); }
+            fetchDatasets();
+        } catch (err) {}
     };
 
     const handleDeleteDataset = async (id: number) => {
         if (!confirm("Are you sure?")) return;
         try {
-            const res = await fetch(API_ENDPOINTS.admin.datasetAction(id), { method: "DELETE" });
-            if (res.ok) { fetchDatasets(); setSelectedDataset(null); }
-        } catch (err) { console.error(err); }
+            await fetch(API_ENDPOINTS.admin.datasetAction(id), { 
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` } 
+            });
+            fetchDatasets();
+            setSelectedDataset(null);
+        } catch (err) {}
     };
 
     const toggleDatasetActive = async (id: number) => {
         try {
-            await fetch(`${API_ENDPOINTS.admin.datasets}/${id}/toggle`, { method: "POST" });
+            await fetch(`${API_ENDPOINTS.admin.datasets}/${id}/toggle`, { 
+                method: "POST",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
             fetchDatasets();
-        } catch (err) { console.error(err); }
+        } catch (err) {}
     };
 
     const handleFileUpload = async (file: File, name: string, type: string) => {
@@ -122,7 +116,6 @@ export default function IntelligenceSettings() {
         fetchDatasets();
     };
 
-    // Sandbox Handlers
     const runTest = async () => {
         if (!testQuery.trim()) return;
         setIsTesting(true);
@@ -133,36 +126,85 @@ export default function IntelligenceSettings() {
                 body: JSON.stringify({ message: testQuery })
             });
             setTestResult(await res.json());
-        } catch (err) { console.error(err); }
+        } catch (err) {}
         setIsTesting(false);
     };
 
-    if (isLoading) return <div className="p-8 text-center text-gray-500">Loading intelligence...</div>;
+    const updateConfig = (newConfig: AIConfig) => {
+        setConfig(newConfig);
+        setIsDirty(true);
+    };
+
+    const getTitle = () => {
+        switch(tab) {
+            case "behavior": return t('admin.tabs.behavior', 'Core Behavior');
+            case "advanced": return t('admin.tabs.advanced', 'Advanced Logic');
+            case "datasets": return t('admin.tabs.datasets', 'Knowledge Base');
+            case "sandbox": return t('admin.tabs.sandbox', 'AI Sandbox');
+            default: return "AI Intelligence";
+        }
+    };
+
+    const getDesc = () => {
+        switch(tab) {
+            case "behavior": return t('admin.behavior.desc', 'Define the personality, tone, and core identity of your AI agent.');
+            case "advanced": return t('admin.advanced.desc', 'Fine-tune model parameters, safety thresholds, and technical constraints.');
+            case "datasets": return t('admin.datasets.desc', 'Manage documents and data sources that the AI uses as its ground truth.');
+            case "sandbox": return t('admin.sandbox.desc', 'Live environment to test prompts and verify AI reasoning in real-time.');
+            default: return "";
+        }
+    };
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold dark:text-white">AI Intelligence</h2>
-                    <p className="text-sm text-gray-500">Configure behavior, knowledge, and test your agent.</p>
+        <div className="space-y-8 pb-12 w-full relative">
+            {/* ── Header ── */}
+            <div 
+                className="sticky top-0 z-40 flex items-center justify-between pb-4 pt-4 -mx-2 px-2 shadow-sm"
+                style={{ 
+                    backgroundColor: 'var(--bg-base)',
+                    borderBottom: '1px solid var(--border)',
+                    marginBottom: 'var(--sp-6)'
+                }}
+            >
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--fg-primary)' }}>
+                        {getTitle()}
+                    </h2>
+                    <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>
+                        {getDesc()}
+                    </p>
                 </div>
-                <button
-                    onClick={handleSave}
-                    disabled={isSaving}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all text-sm ${saveStatus === "success" ? "bg-emerald-600 text-white" : "bg-[var(--brand-primary)] text-white hover:opacity-90 shadow-lg shadow-[var(--brand-primary)]/20"
-                        }`}
-                >
-                    {isSaving ? "Saving..." : saveStatus === "success" ? <CheckCircle className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-                    {saveStatus === "success" ? "Saved" : "Save Changes"}
-                </button>
+                
+                {(tab === "behavior" || tab === "advanced") && (
+                    <button
+                        onClick={handleSave}
+                        disabled={isSaving}
+                        className="flex items-center gap-2 px-5 py-2 rounded-lg text-[12px] font-bold uppercase tracking-widest transition-all outline-none disabled:opacity-50 hover:brightness-110 active:scale-[0.98]"
+                        style={{
+                            backgroundColor: saveStatus === "success" ? 'var(--status-ok)' : saveStatus === "error" ? 'var(--status-err)' : 'var(--accent)',
+                            color: 'var(--bg-base)',
+                            border: '1px solid transparent'
+                        }}
+                        onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 3px var(--accent-ring)'}
+                        onBlur={e => e.currentTarget.style.boxShadow = 'none'}
+                    >
+                        {isSaving ? <Loader2 size={16} className="animate-spin" /> : saveStatus === "success" ? <CheckCircle size={16} /> : <Save size={16} />}
+                        {saveStatus === "success" ? t('common.saved', 'Saved') : t('common.save_changes', 'Save Changes')}
+                    </button>
+                )}
             </div>
 
-            <SecondaryTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
-
-            <div className="animate-in fade-in duration-500">
-                {activeTab === "behavior" && <BehaviorTab config={config} setConfig={setConfig} />}
-                {activeTab === "advanced" && <AdvancedTab config={config} setConfig={setConfig} />}
-                {activeTab === "knowledge" && (
+            {/* ── Content Area ── */}
+            <motion.div 
+                key={tab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full"
+            >
+                {tab === "behavior" && <BehaviorTab config={config} setConfig={updateConfig} />}
+                {tab === "advanced" && <AdvancedTab config={config} setConfig={updateConfig} />}
+                {tab === "datasets" && (
                     <DatasetsTab
                         datasets={datasets}
                         selectedDataset={selectedDataset}
@@ -176,7 +218,7 @@ export default function IntelligenceSettings() {
                         handleFileUpload={handleFileUpload}
                     />
                 )}
-                {activeTab === "sandbox" && (
+                {tab === "sandbox" && (
                     <SandboxTab
                         testQuery={testQuery}
                         setTestQuery={setTestQuery}
@@ -185,7 +227,7 @@ export default function IntelligenceSettings() {
                         runTest={runTest}
                     />
                 )}
-            </div>
+            </motion.div>
         </div>
     );
 }

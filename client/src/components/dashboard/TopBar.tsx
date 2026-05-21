@@ -1,10 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Search, Menu, ShoppingCart, User as UserIcon } from 'lucide-react';
+import { LogOut, Search, Menu, ShoppingCart, User as UserIcon, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import NotificationCenter from './NotificationCenter';
 import { API_ENDPOINTS } from '../../lib/api';
+import { cn } from '@/lib/utils';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuGroup,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface TopBarProps {
     onToggleSidebar: () => void;
@@ -61,65 +71,65 @@ export default function TopBar({ onToggleSidebar }: TopBarProps) {
     };
 
     return (
-        <header className="h-16 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-6 flex items-center justify-between gap-4 z-50">
+        <header className="h-16 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-6 flex items-center justify-between gap-4 z-50 shrink-0">
             <div className="flex items-center gap-4 flex-1">
                 <button
                     onClick={onToggleSidebar}
                     className="p-2 rounded-md hover:bg-accent transition-colors shrink-0"
-                    title="Toggle Sidebar"
+                    title={t('common.toggle_sidebar')}
                 >
                     <Menu className="h-5 w-5" />
                 </button>
 
                 <div className="flex-1 flex max-w-md gap-2 items-center relative" ref={searchRef}>
                     <div className="relative w-full">
-                        <Search className={`absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground ${isSearching ? 'animate-pulse text-[var(--brand-primary)]' : ''}`} />
+                        <Search className={`absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground ${isSearching ? 'animate-pulse text-primary' : ''}`} />
                         <input
                             type="search"
                             placeholder={t('common.search_placeholder')}
-                            className="w-full bg-background pl-9 pr-4 h-9 rounded-md border border-input text-sm outline-none focus:ring-1 focus:ring-[var(--brand-primary)] transition-all"
+                            className="w-full bg-muted/50 pl-9 pr-4 h-9 rounded-lg border border-border text-sm outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background transition-all font-medium placeholder:text-muted-foreground"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                     </div>
 
                     {results && (results.clients.length > 0 || results.orders.length > 0 || results.products.length > 0) && (
-                        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-950 border dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 z-[100]">
-                            <div className="max-h-[400px] overflow-y-auto p-2 space-y-4">
+                        <div className="absolute top-full left-0 right-0 mt-2 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden z-[100]">
+                            <div className="max-h-[400px] overflow-y-auto divide-y divide-border">
                                 {results.clients.length > 0 && (
-                                    <div>
-                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-3 py-2">{t('sidebar.clients')}</p>
-                                        <div className="space-y-1">
+                                    <div className="p-2">
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground px-3 py-2">{t('sidebar.clients')}</p>
+                                        <div className="space-y-0.5">
                                             {results.clients.map(c => (
-                                                <button key={c.id} onClick={() => { navigate(`/dashboard/clients`); setResults(null); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors flex items-center justify-between group">
+                                                <button key={c.id} onClick={() => { navigate(`/dashboard/clients`); setResults(null); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-accent transition-colors flex items-center justify-between group">
                                                     <div className="flex items-center gap-2">
-                                                        <UserIcon className="w-3 h-3 text-slate-400" />
-                                                        <span className="text-xs font-bold">{c.name}</span>
+                                                        <UserIcon className="w-3.5 h-3.5 text-muted-foreground" />
+                                                        <span className="text-sm font-medium">{c.name}</span>
                                                     </div>
-                                                    <span className="text-[10px] text-slate-500 font-mono">{c.phone}</span>
+                                                    <span className="text-[11px] text-muted-foreground font-mono tabular-nums">{c.phone}</span>
                                                 </button>
                                             ))}
                                         </div>
                                     </div>
                                 )}
                                 {results.orders.length > 0 && (
-                                    <div>
-                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-3 py-2">{t('sidebar.orders')}</p>
-                                        <div className="space-y-1">
+                                    <div className="p-2">
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground px-3 py-2">{t('sidebar.orders')}</p>
+                                        <div className="space-y-0.5">
                                             {results.orders.map(o => (
-                                                <button key={o.id} onClick={() => { navigate(`/dashboard/orders`); setResults(null); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors flex items-center justify-between">
+                                                <button key={o.id} onClick={() => { navigate(`/dashboard/orders`); setResults(null); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-accent transition-colors flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
-                                                        <ShoppingCart className="w-3 h-3 text-slate-400" />
-                                                        <span className="text-xs font-bold">#{o.external_id || o.id}</span>
+                                                        <ShoppingCart className="w-3.5 h-3.5 text-muted-foreground" />
+                                                        <span className="text-sm font-medium">#{o.external_id || o.id}</span>
                                                     </div>
-                                                    <span className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded ${o.status === 'paid' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-slate-500/10 text-slate-500'}`}>{o.status}</span>
+                                                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${o.status === 'paid' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-muted text-muted-foreground'}`}>{o.status}</span>
                                                 </button>
                                             ))}
                                         </div>
                                     </div>
                                 )}
                                 {(!results.clients.length && !results.orders.length && !results.products.length) && (
-                                    <div className="p-4 text-center text-sm text-slate-500 italic">{t('common.no_results')} "{searchQuery}"</div>
+                                    <div className="p-6 text-center text-sm text-muted-foreground">{t('common.no_results')} "{searchQuery}"</div>
                                 )}
                             </div>
                         </div>
@@ -127,22 +137,51 @@ export default function TopBar({ onToggleSidebar }: TopBarProps) {
                 </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
                 <NotificationCenter />
 
-                <div className="flex items-center gap-3 pl-4 border-l">
-                    <div className="flex flex-col items-end hidden sm:flex">
-                        <span className="text-sm font-medium leading-none">{user?.username}</span>
-                        <span className="text-xs text-muted-foreground font-bold uppercase tracking-tighter">{user?.role || t('common.admin_role')}</span>
-                    </div>
-                    <button
-                        onClick={handleLogout}
-                        className="p-2 rounded-full hover:bg-red-50 hover:text-red-600 transition-colors"
-                        title={t('common.logout')}
-                    >
-                        <LogOut className="h-5 w-5" />
-                    </button>
-                </div>
+                <div className="w-px h-8 bg-border" />
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger className={cn(
+                        "flex items-center gap-3 p-2 rounded-lg hover:bg-accent transition-colors outline-none",
+                        "data-[state=open]:bg-accent"
+                    )}>
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                            <span className="text-primary text-xs font-bold uppercase">
+                                {user?.username?.charAt(0) || 'U'}
+                            </span>
+                        </div>
+                        <div className="flex flex-col items-start hidden sm:flex text-left">
+                            <span className="text-sm font-medium leading-none">{user?.username}</span>
+                            <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-tight">
+                                {user?.role || t('common.admin_role')}
+                            </span>
+                        </div>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel className="font-normal">
+                                <div className="flex flex-col space-y-1">
+                                    <p className="text-sm font-medium">{user?.username}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {t('common.authenticated_as')} {user?.role || t('common.admin_role')}
+                                    </p>
+                                </div>
+                            </DropdownMenuLabel>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
+                            <Settings className="mr-2 h-4 w-4" />
+                            {t('common.settings')}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
+                            <LogOut className="mr-2 h-4 w-4" />
+                            {t('common.logout')}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </header>
     );

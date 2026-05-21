@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import {
     Bell,
     X,
@@ -8,11 +9,15 @@ import {
     MessageSquare,
     Package,
     ChevronRight,
-    CheckCircle2
+    CheckCircle2,
+    Info,
+    Activity
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { API_ENDPOINTS } from '../../lib/api';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 export interface Notification {
     id: string;
@@ -60,9 +65,9 @@ export default function NotificationCenter() {
         const now = new Date();
         const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
-        if (diffInSeconds < 60) return t('common.just_now') || 'Just now';
-        if (diffInSeconds < 3600) return t('common.time_ago', { time: Math.floor(diffInSeconds / 60) + 'm' }) || `${Math.floor(diffInSeconds / 60)}m ago`;
-        if (diffInSeconds < 86400) return t('common.time_ago', { time: Math.floor(diffInSeconds / 3600) + 'h' }) || `${Math.floor(diffInSeconds / 3600)}h ago`;
+        if (diffInSeconds < 60) return t('common.just_now');
+        if (diffInSeconds < 3600) return t('common.time_ago', { time: Math.floor(diffInSeconds / 60) + 'm' });
+        if (diffInSeconds < 86400) return t('common.time_ago', { time: Math.floor(diffInSeconds / 3600) + 'h' });
         return date.toLocaleDateString();
     };
 
@@ -80,19 +85,18 @@ export default function NotificationCenter() {
                 const data = JSON.parse(event.data);
                 if (data.type === 'notification') {
                     const newNotif: Notification = {
-                        id: Math.random().toString(36).substr(2, 9),
+                        id: Math.random().toString(36).substring(2, 9),
                         type: data.data.type || 'ai',
                         severity: data.data.severity || 'info',
                         title: data.data.title,
                         description: data.data.description,
-                        timestamp: 'Just now',
+                        timestamp: t('common.just_now'),
                         isRead: false
                     };
                     setNotifications(prev => [newNotif, ...prev]);
 
                     if (newNotif.severity === 'critical') {
-                        const audio = new Audio('/assets/sounds/alert.mp3');
-                        audio.play().catch(() => { });
+                        new Audio('/assets/sounds/alert.mp3').play().catch(() => {});
                     }
                 }
             } catch (e) {
@@ -108,21 +112,16 @@ export default function NotificationCenter() {
         return () => socket.close();
     }, [retryCount]);
 
-    // Close notifications when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
                 setIsOpen(false);
             }
         };
-
-        if (isOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
+        if (isOpen) document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen]);
 
-    // Close on navigation
     useEffect(() => { setIsOpen(false); }, [location.pathname]);
 
     const unreadCount = notifications.filter(n => !n.isRead).length;
@@ -134,30 +133,17 @@ export default function NotificationCenter() {
                 headers: { "Authorization": `Bearer ${token}` }
             });
             setNotifications(notifications.map(n => ({ ...n, isRead: true })));
-        } catch (err) {
-            console.error("Failed to mark all as read", err);
-        }
+        } catch (err) {}
     };
 
     const handleAction = (n: Notification) => {
-        // Mark as read when clicking action
         setNotifications(prev => prev.map(notif => notif.id === n.id ? { ...notif, isRead: true } : notif));
-
         switch (n.type) {
-            case 'ai':
-                navigate('/dashboard/settings/intelligence');
-                break;
-            case 'sales':
-                navigate('/dashboard/orders');
-                break;
-            case 'inventory':
-                navigate('/dashboard/products');
-                break;
-            case 'system':
-                navigate('/dashboard/settings/developers');
-                break;
-            default:
-                navigate('/dashboard');
+            case 'ai': navigate('/dashboard/settings/intelligence'); break;
+            case 'sales': navigate('/dashboard/orders'); break;
+            case 'inventory': navigate('/dashboard/products'); break;
+            case 'system': navigate('/dashboard/settings/developers'); break;
+            default: navigate('/dashboard');
         }
         setIsOpen(false);
     };
@@ -173,9 +159,9 @@ export default function NotificationCenter() {
 
     const getSeverityColor = (severity: string) => {
         switch (severity) {
-            case 'critical': return 'text-red-500 bg-red-500/10';
-            case 'warning': return 'text-orange-500 bg-orange-500/10';
-            default: return 'text-blue-500 bg-blue-500/10';
+            case 'critical': return 'text-destructive bg-destructive/10';
+            case 'warning': return 'text-amber-500 bg-amber-500/10';
+            default: return 'text-primary bg-primary/10';
         }
     };
 
@@ -183,97 +169,118 @@ export default function NotificationCenter() {
         <div className="relative" ref={containerRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative p-2 rounded-full hover:bg-accent hover:text-accent-foreground transition-colors"
-                title={t('common.notifications') || "Notifications"}
+                className={cn(
+                    "relative p-2 rounded-xl transition-all duration-200",
+                    isOpen ? "bg-accent text-accent-foreground" : "hover:bg-accent/50 text-muted-foreground hover:text-foreground"
+                )}
+                title={t('common.notifications')}
             >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 border-2 border-background text-[8px] font-bold text-white">
+                    <span className="absolute top-1.5 right-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground shadow-lg shadow-primary/20">
                         {unreadCount}
                     </span>
                 )}
             </button>
 
-            {isOpen && (
-                <div className="absolute right-0 mt-3 w-80 md:w-96 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-[100] animate-in fade-in zoom-in-95 duration-200">
-                    <div className="flex items-center justify-between p-4 border-b">
-                        <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-sm">{t('common.notifications') || "Notifications"}</h3>
-                            <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
-                                {unreadCount} {t('common.new') || "New"}
-                            </span>
+            <AnimatePresence>
+                {isOpen && (
+                    <div className="absolute right-0 mt-3 w-80 md:w-96 bg-card border border-border rounded-2xl shadow-2xl z-[100] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-top-right">
+                        <div className="flex items-center justify-between p-4 border-b border-border bg-muted/30">
+                            <div className="flex items-center gap-2">
+                                <h3 className="font-bold text-sm tracking-tight">{t('common.notifications')}</h3>
+                                {unreadCount > 0 && (
+                                    <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider">
+                                        {unreadCount} {t('common.new')}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button
+                                    onClick={markAllRead}
+                                    className="text-[11px] font-bold text-primary hover:underline uppercase tracking-tighter"
+                                >
+                                    {t('common.mark_all_read')}
+                                </button>
+                                <button onClick={() => setIsOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2 text-xs">
-                            <button
-                                onClick={markAllRead}
-                                className="text-primary hover:underline font-medium"
-                            >
-                                {t('common.mark_all_read') || "Mark all as read"}
-                            </button>
-                            <button onClick={() => setIsOpen(false)} className="text-muted-foreground hover:text-foreground">
-                                <X className="h-4 w-4" />
-                            </button>
-                        </div>
-                    </div>
 
-                    <div className="max-h-[400px] overflow-y-auto">
-                        {isLoading ? (
-                            <div className="flex flex-col items-center justify-center py-12 space-y-3">
-                                <div className="w-8 h-8 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 animate-pulse">{t('common.synchronizing') || "Synchronizing..."}</p>
-                            </div>
-                        ) : notifications.length === 0 ? (
-                            <div className="p-8 text-center text-muted-foreground space-y-2">
-                                <CheckCircle2 className="h-8 w-8 mx-auto opacity-20" />
-                                <p className="text-sm italic">{t('common.all_caught_up') || "All caught up!"}</p>
-                            </div>
-                        ) : (
-                            <div className="divide-y dark:divide-slate-800">
-                                {notifications.map((n) => (
-                                    <div
-                                        key={n.id}
-                                        onClick={() => handleAction(n)}
-                                        className={`p-4 flex gap-3 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors group relative cursor-pointer ${!n.isRead ? 'bg-indigo-50/10 dark:bg-indigo-500/5' : ''}`}
-                                    >
-                                        <div className={`mt-1 p-2 rounded-lg h-fit ${getSeverityColor(n.severity)}`}>
-                                            {getIcon(n.type)}
-                                        </div>
-                                        <div className="flex-1 space-y-1">
-                                            <div className="flex items-center justify-between">
-                                                <p className={`text-xs font-bold leading-none ${!n.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
-                                                    {n.title}
-                                                </p>
-                                                <span className="text-[10px] text-muted-foreground">{n.timestamp}</span>
-                                            </div>
-                                            <p className="text-xs text-muted-foreground line-clamp-2">
-                                                {n.description}
-                                            </p>
-                                            <div className="flex items-center gap-1 text-[10px] font-bold text-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pt-1">
-                                                {t('common.take_action') || "Take Action"} <ChevronRight className="h-3 w-3" />
-                                            </div>
-                                        </div>
-                                        {!n.isRead && (
-                                            <div className="absolute right-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                                        )}
+                        <div className="max-h-[420px] overflow-y-auto custom-scrollbar">
+                            {isLoading ? (
+                                <div className="flex flex-col items-center justify-center py-16 space-y-4">
+                                    <Activity className="w-8 h-8 text-primary/40 animate-pulse" />
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 animate-pulse">{t('common.synchronizing')}</p>
+                                </div>
+                            ) : notifications.length === 0 ? (
+                                <div className="py-20 flex flex-col items-center justify-center text-center px-8 space-y-3">
+                                    <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center">
+                                        <CheckCircle2 className="h-6 w-6 text-muted-foreground/30" />
                                     </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                                    <div className="space-y-1">
+                                        <p className="text-sm font-bold text-foreground">{t('common.all_caught_up')}</p>
+                                        <p className="text-xs text-muted-foreground leading-relaxed">{t('common.no_notifications_desc') || "Your workspace is quiet and optimal."}</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-border/50">
+                                    {notifications.map((n) => (
+                                        <div
+                                            key={n.id}
+                                            onClick={() => handleAction(n)}
+                                            className={cn(
+                                                "p-4 flex gap-4 hover:bg-muted/30 transition-all cursor-pointer group relative",
+                                                !n.isRead && "bg-primary/[0.02]"
+                                            )}
+                                        >
+                                            <div className={cn("mt-0.5 p-2 rounded-xl h-fit shrink-0", getSeverityColor(n.severity))}>
+                                                {getIcon(n.type)}
+                                            </div>
+                                            <div className="flex-1 min-w-0 space-y-1">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <p className={cn(
+                                                        "text-xs font-bold leading-tight truncate",
+                                                        !n.isRead ? 'text-foreground' : 'text-muted-foreground'
+                                                    )}>
+                                                        {n.title}
+                                                    </p>
+                                                    <span className="text-[10px] font-medium text-muted-foreground/60 font-mono tabular-nums shrink-0">{n.timestamp}</span>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                                                    {n.description}
+                                                </p>
+                                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-all transform translate-x-[-4px] group-hover:translate-x-0 uppercase tracking-widest pt-1.5">
+                                                    {t('common.take_action')} <ChevronRight className="h-3 w-3" />
+                                                </div>
+                                            </div>
+                                            {!n.isRead && (
+                                                <div className="absolute right-3 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
 
-                    <div className="p-3 border-t bg-muted/30 rounded-b-xl text-center">
-                        <button
-                            onClick={() => {
-                                navigate('/dashboard/settings/developers');
-                                setIsOpen(false);
-                            }}
-                            className="text-xs font-bold text-muted-foreground hover:text-foreground transition-colors uppercase tracking-widest"
-                        >
-                            {t('common.view_all_logs') || "View All Activity Log"}
-                        </button>
+                        <div className="p-4 border-t border-border bg-muted/20">
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="w-full rounded-xl text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                                onClick={() => {
+                                    navigate('/dashboard/settings/developers');
+                                    setIsOpen(false);
+                                }}
+                            >
+                                <Info className="w-3.5 h-3.5 mr-2" />
+                                {t('common.view_all_logs')}
+                            </Button>
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
+            </AnimatePresence>
         </div>
     );
 }

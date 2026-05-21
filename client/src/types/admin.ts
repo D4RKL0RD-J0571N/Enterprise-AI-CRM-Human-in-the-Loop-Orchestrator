@@ -41,7 +41,7 @@ export interface AIConfig {
 
     timezone: string;
     suggestions_json?: string[]; // Global suggestions
-    workspace_config?: any; // JSON storage for UI layout preferences
+    workspace_config?: Record<string, unknown> | string; // JSON storage for UI layout preferences
 }
 
 export interface SecurityAudit {
