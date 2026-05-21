@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 .venv/
 venv/
 ENV/
@@ -13,6 +14,8 @@ node_modules/
 dist/
 build/
 .eslintcache
+.vite/
+test-results/
 
 # Databases
 *.sqlite
@@ -26,6 +29,17 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+.agents/
+.agent/
+audit_report*.md
+skills-lock.json
+refactor.py
+client/@/
+client/fix_*.py
+client/public/login-bg.png
+client/src/components/_backup/
+client/src/layouts/_backup/
+client/src/pages/_backup/
 
 # Security
 *.pem
